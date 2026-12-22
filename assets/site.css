@@ -1,0 +1,41 @@
+/* Shared parts of every page: page defaults, top bar, lesson footer.
+   Colours come from the tokens each page defines (--bg, --ink, --rule). */
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+
+.skip{position:absolute;left:-9999px;top:0;z-index:20;background:var(--ink);color:var(--bg);padding:12px 18px;font-weight:700}
+.skip:focus{left:8px;top:8px}
+#main:focus{outline:none}
+
+.sb{background:var(--bg);color:var(--ink);font-size:16px;line-height:1.3}
+.sb-in{max-width:1180px;margin:auto;display:flex;align-items:center;gap:4px 18px;padding:7px max(5vw,16px);box-sizing:content-box}
+.sb a{color:inherit;text-decoration:none}
+.sb-home{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:18px;margin-inline-end:auto;white-space:nowrap}
+.sb-home svg{width:26px;height:26px;flex:none}
+.sb-links{display:flex;gap:2px}
+.sb-links a{padding:11px 10px;font-weight:600;font-size:15px;white-space:nowrap}
+.sb-links a:hover,.sb-home:hover{text-decoration:underline;text-underline-offset:4px}
+.sb-links a[aria-current]{box-shadow:inset 0 -3px var(--ink)}
+.sb .sb-btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:5px 14px;border:2px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+.sb .sb-btn:hover{border-color:var(--ink)}
+.sb .sb-menu{display:none}
+
+.sf{background:var(--bg);color:var(--ink);padding:26px max(5vw,16px) 34px}
+.sf-in{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+.sf a{color:inherit;font-weight:700;padding:10px 0;text-underline-offset:4px}
+
+/* Phones and small tablets: the lesson links fold into a menu.
+   Without JavaScript the links simply stay visible. */
+@media(max-width:900px){
+ .sb-in{flex-wrap:wrap;gap:4px 10px}
+ .sb-links{order:9;flex-basis:100%;flex-direction:column;padding-bottom:8px}
+ .sb-links a{border-top:1px solid var(--rule);padding:12px 2px;font-size:16px}
+ .sb-links a[aria-current]{box-shadow:none;text-decoration:underline;text-underline-offset:4px}
+ .js .sb .sb-menu{display:block}
+ .js .sb-links:not(.open){display:none}
+}
+@media(max-width:480px){.sb-in{column-gap:7px}.sb-home{font-size:16px;gap:8px}.sb-home svg{width:22px;height:22px}.sb .sb-btn{padding-inline:9px;font-size:14px}}
+@media(max-width:380px){.sb-home svg{display:none}}
+@media print{.sb,.sf,.skip{display:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

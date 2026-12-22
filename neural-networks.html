@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural networks | ML exam prep</title>
+<meta name="description" content="Wire up a neuron and train a perceptron by hand. Covers XOR, the multi-layer perceptron, gradient descent, backpropagation and activation functions.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Neural networks | ML exam prep">
+<meta property="og:description" content="Wire up a neuron and train a perceptron by hand. Covers XOR, the multi-layer perceptron, gradient descent, backpropagation and activation functions.">
+<meta property="og:url" content="https://sultanshahdev.github.io/ml-exam-prep/neural-networks.html">
+<meta property="og:image" content="https://sultanshahdev.github.io/ml-exam-prep/assets/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five coloured panels, one for each lesson">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.className='js';try{const t=JSON.parse(localStorage.getItem('mlprep-theme'));if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:#fff;--ink:#1b1638;--soft:#5a5578;--panel:#f4f2fd;--rule:#d5d0ea;
+--vi:#4a35c9;--deep:#2f2094;--lamp:#ffe04a;--ln:#4a35c9;--up:#b8480a;--dn:#0a6fa8;--hi:#fff3b0;--link:#4a35c9;--bad:#c02445;--off:#8883a3;--auto1:#dcd6f7;--auto2:#ffed96;--auto3:#cfc8ee}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14121f;--ink:#eeecfa;--soft:#aca7c9;--panel:#1d1a2d;--rule:#3a3557;--vi:#2e2282;--deep:#1d1557;--ln:#a596ff;--up:#ffb067;--dn:#6cc6f5;--hi:#4a4112;--link:#b3a6ff;--bad:#ff8199;--off:#6f6a8c;--auto1:#2a2450;--auto2:#6b5c15;--auto3:#4a4280}}
+:root[data-theme=dark]{--bg:#14121f;--ink:#eeecfa;--soft:#aca7c9;--panel:#1d1a2d;--rule:#3a3557;--vi:#2e2282;--deep:#1d1557;--ln:#a596ff;--up:#ffb067;--dn:#6cc6f5;--hi:#4a4112;--link:#b3a6ff;--bad:#ff8199;--off:#6f6a8c;--auto1:#2a2450;--auto2:#6b5c15;--auto3:#4a4280}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:400 16.5px/1.6 "Atkinson Hyperlegible",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,4.5vw,62px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:auto}.vi{background:var(--vi);color:#fff}.tint{background:var(--panel)}
+.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:36px}
+h1,h2,h3{font-family:Sora,Arial,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(31px,4.3vw,46px);font-weight:800}h2{font-size:clamp(25px,3.3vw,35px);font-weight:800;margin-bottom:.5em}h3{font-size:19px;font-weight:700;margin:1.7em 0 .4em;line-height:1.3}
+p{margin:.6em 0;max-width:68ch}ul,ol{padding-inline-start:1.25em;max-width:68ch;margin:.6em 0}li{margin:.35em 0}a{color:var(--link)}.note{font-size:14.5px;color:var(--soft)}svg{display:block;width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.5vw,46px);align-items:start}.two h3:first-child{margin-top:.2em}table+.two,.calc+.two,.scroll+.two,.warn+.two{margin-top:28px}
+.hero .two{grid-template-columns:minmax(0,9fr) minmax(0,11fr);align-items:center}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:2px solid var(--rule)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.scroll,pre{overflow-x:auto}nav .scroll{display:flex;max-width:1180px;margin:auto}
+nav a{flex:none;padding:12px 11px;font-weight:700;font-size:15px;text-decoration:none;color:var(--ink)}nav a:first-child{padding-inline-start:0}nav a:hover{color:var(--link);text-decoration:underline}
+button,input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:7px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);padding:5px 13px}
+button{font-weight:700;cursor:pointer}button:hover{border-color:var(--link)}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],.go{background:var(--vi);border-color:var(--vi);color:#fff}
+.vi button{background:transparent;border-color:#ffffff8c;color:#fff}.vi button[aria-pressed=true]{background:var(--lamp);border-color:var(--lamp);color:#1b1638}
+:focus-visible{outline:3px solid var(--up);outline-offset:2px}.vi :focus-visible{outline-color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-block:12px}
+input[type=range]{width:100%;height:40px;accent-color:var(--ln);margin:0}.vi input[type=range]{accent-color:var(--lamp)}
+.ctl{display:grid;grid-template-columns:9.6em minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:5px 0;font-variant-numeric:tabular-nums}.ctl button{padding-inline:8px;font-size:15px;line-height:1.2}
+.exam{background:var(--hi);padding:11px 16px;border-radius:7px;max-width:74ch;margin-block:12px}.exam b:first-child{display:block;font-size:14.5px}
+.eq{margin:8px 0;font-variant-numeric:tabular-nums;line-height:1.8}.eq strong{background:var(--hi);padding:2px 7px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.calc{border:2px solid var(--rule);border-radius:10px;padding:14px 18px;background:var(--bg);margin-block:16px}.calc h3{margin-top:.1em}
+.f{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-block:8px}.f label{font-size:14.5px;font-weight:700}.f input{display:block;width:92px;font-weight:400}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:7px 9px;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:700;border-bottom:2px solid var(--ink)}.vi td{border-color:#ffffff55}
+.tr td,.tr th{text-align:right;white-space:nowrap}.tr td:first-child,.tr th:first-child{text-align:left}.tr .ep td{text-align:left;font-weight:700;background:var(--panel);border-bottom:2px solid var(--rule)}.tr .er td{background:var(--hi)}.tr .cur{outline:3px solid var(--ln);outline-offset:-2px}
+details{border-top:2px solid var(--rule)}details:last-of-type{border-bottom:2px solid var(--rule)}summary{cursor:pointer;font-weight:700;padding:12px 4px;min-height:44px}details>div{padding:0 4px 14px}
+pre{background:#1a1533;color:#eeecfa;padding:16px;border-radius:7px;font:400 14px/1.6 "Source Code Pro",monospace;margin:0}pre i{color:#c3b8ff;font-style:normal}code{font-family:"Source Code Pro",monospace;font-size:.92em;overflow-wrap:anywhere}
+.warn{border:2px solid var(--bad);border-radius:10px;padding:8px 18px 12px;margin-block:20px}
+.bar{display:grid;grid-template-columns:6em minmax(0,1fr) 6.6em;gap:10px;align-items:center;margin:6px 0;font-variant-numeric:tabular-nums}.bar i{display:block;height:20px;border-radius:4px;background:var(--ln);min-width:2px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 0;margin:14px 0}.flow span{background:var(--vi);color:#fff;font-weight:700;padding:10px 26px 10px 24px;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%,13px 50%)}.flow span.b{background:var(--lamp);color:#1b1638}
+.q{padding-block:16px;border-top:2px solid var(--rule)}.q p{font-weight:700;margin-top:0}.q button{display:block;width:100%;text-align:start;font-weight:400;margin:7px 0;line-height:1.35;padding-block:9px}
+.q button.ok{background:var(--vi);border-color:var(--vi);color:#fff;font-weight:700}.q button.no{border-color:var(--bad);text-decoration:line-through}.q button:disabled{opacity:1}
+text{font-family:"Atkinson Hyperlegible",Arial,sans-serif}
+@media(max-width:860px){.two,.hero .two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:15px}th,td{padding:6px 5px}.calc{padding:12px 13px}.f input{width:78px}.ctl{grid-template-columns:8.6em minmax(0,1fr) 2.9em;gap:8px}.tr{font-size:14px}.tr th,.tr td{padding:6px 4px}
+.stack thead{display:none}.stack tr{display:block;padding-block:9px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:1px 0}.stack td:first-child{font-weight:700}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body data-lesson="nn">
+<a class="skip" href="#main">Skip to the lesson</a>
+<header class="sb"><div class="sb-in">
+ <a class="sb-home" href="index.html"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="#0b57a4" d="M0 0h6v30H0z"/><path fill="#1c8294" d="M6 0h6v30H6z"/><path fill="#fbb91c" d="M12 0h6v30h-6z"/><path fill="#5b45e0" d="M18 0h6v30h-6z"/><path fill="#ff8a75" d="M24 0h6v30h-6z"/></svg>ML exam prep</a>
+ <button type="button" class="sb-btn sb-menu" aria-expanded="false" aria-controls="site-lessons">Lessons</button>
+ <div class="sb-links" id="site-lessons" role="navigation" aria-label="Lessons"><a href="svm.html">SVM</a><a href="model-evaluation.html">Evaluation</a><a href="k-means.html">K-Means</a><a href="neural-networks.html" aria-current="page">Neural networks</a><a href="ensembles.html">Ensembles</a></div>
+ <button type="button" class="sb-btn sb-theme">Dark mode</button>
+</div></header>
+
+<main id="main" tabindex="-1">
+<header class="band vi hero"><div class="in two">
+ <div><h1>Add up the wires, light up at zero</h1>
+  <p>"Should I go for chai with friends tonight?" is the example on slide 15. Each switch sends its signal through a wire. The wire's weight decides how hard it pushes, and in which direction. If the total reaches zero or more, the bulb lights.</p>
+  <div class="row" id="hp"></div><div id="hc"></div></div>
+ <div><svg id="neu" role="img" aria-label="A neuron drawn as an electric panel: three switches and a bias feed a meter, and the bulb lights when the meter is at zero or above."></svg>
+ <p id="hz" aria-live="polite" style="margin-bottom:0;min-height:3.2em"></p></div>
+</div></header>
+
+<nav class="band" style="padding-block:0" aria-label="Sections"><div class="scroll">
+<a href="#ideas">Ideas</a><a href="#out">Neuron output</a><a href="#learn">Training</a><a href="#xor">XOR</a><a href="#mlp">MLP</a><a href="#gd">Gradient descent</a><a href="#bp">Backpropagation</a><a href="#act">Activations</a><a href="#code">Code</a><a href="#prac">Practice</a><a href="#test">Quiz</a><a href="#sheet">Revision sheet</a></div></nav>
+
+<section class="band" id="ideas"><div class="in">
+ <h2>From a brain cell to a sum and a switch</h2>
+ <div class="two"><div><p>Try to write rules that recognise a handwritten 7. It is possible to an extent, but the rules are hard to find and harder to maintain. A neural network learns its own rules from examples instead.</p><p>A real neuron receives signals, adds up those that arrive within a few milliseconds, and fires if the total crosses a threshold. An artificial neuron copies only that idea.</p>
+  <div class="exam"><b>Write this</b>An artificial neural network is a model inspired by biological neurons. Each artificial neuron computes a weighted sum of its inputs plus a bias, and applies an activation function to produce its output.</div></div>
+ <table><thead><tr><th>Biological</th><th>Artificial</th><th>Symbol</th></tr></thead><tbody><tr><td>Dendrites</td><td>Inputs</td><td>x₁, x₂, …</td></tr><tr><td>Synapse strength</td><td>Weights</td><td>w₁, w₂, …</td></tr><tr><td>Cell body adds signals</td><td>Weighted sum</td><td>z</td></tr><tr><td>Firing threshold</td><td>Bias and step function</td><td>b, step(z)</td></tr><tr><td>Signal down the axon</td><td>Output</td><td>ŷ</td></tr></tbody></table></div>
+ <h3>Six dates</h3>
+ <table class="stack"><thead><tr><th>Year</th><th>Who</th><th>What</th></tr></thead><tbody><tr><td>1943</td><td>McCulloch and Pitts</td><td>First mathematical model of a neuron, using logic</td></tr><tr><td>1949</td><td>Donald Hebb</td><td>Learning means strengthening connections: "cells that fire together, wire together"</td></tr><tr><td>1957</td><td>Frank Rosenblatt</td><td>The perceptron, a neuron that learns its weights</td></tr><tr><td>1969</td><td>Minsky and Papert</td><td>Showed that a perceptron cannot solve XOR</td></tr><tr><td>1986</td><td>Rumelhart, Hinton and Williams</td><td>Backpropagation, which trains multi-layer networks</td></tr><tr><td>2012</td><td></td><td>Deep learning boom: big data and GPUs</td></tr></tbody></table>
+ <p><b>Why do they work well now?</b> More data, more computing power, and better training methods. The old fear of getting stuck in bad local minima turned out to be rare in practice. On small tables, trees and boosting often do as well.</p>
+ <h3>McCulloch–Pitts neurons, and the activity on slide 11</h3>
+ <p>Here signals are only ON or OFF. C fires if at least two incoming connections are ON. An inhibitory connection that is ON blocks C. Where one input is enough, it has two connections to C.</p>
+ <div class="scroll"><table><thead><tr><th>Scenario</th><th>C = A</th><th>A AND B</th><th>A OR B</th><th>A AND NOT B</th></tr></thead><tbody><tr><td>A on, B off</td><td>fires</td><td>silent</td><td>fires</td><td>fires</td></tr><tr><td>A on, B on</td><td>fires</td><td>fires</td><td>fires</td><td>silent</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band tint" id="out"><div class="in">
+ <h2>Computing a perceptron's output</h2>
+ <div class="two"><div><p class="eq"><strong>z = w₁x₁ + w₂x₂ + … + b</strong><br><strong>ŷ = step(z)</strong></p><p>The unit is called a Threshold Logic Unit (TLU) or Linear Threshold Unit (LTU). Both names mean the same thing.</p>
+  <table><tbody><tr><td><b>Heaviside step</b><br>used in this course</td><td>1 if z ≥ 0<br>0 if z &lt; 0</td></tr><tr><td><b>Sign function</b><br>sometimes used</td><td>−1 if z &lt; 0, 0 if z = 0, +1 if z &gt; 0</td></tr></tbody></table><p>At exactly z = 0, the Heaviside step gives <b>1</b>. Many exam mistakes come from this one case.</p></div>
+ <div class="calc" style="margin-top:0"><h3>Worked example</h3><div class="row" id="np"></div><div class="f"><label>x₁<input type="text" id="n0" autocomplete="off"></label><label>x₂<input type="text" id="n1" autocomplete="off"></label><label>w₁<input type="text" id="n2" autocomplete="off"></label><label>w₂<input type="text" id="n3" autocomplete="off"></label><label>b<input type="text" id="n4" autocomplete="off"></label></div><div id="nout" aria-live="polite"></div></div></div>
+ <div class="two" style="margin-top:20px"><div><h3>It draws a straight line</h3><p>The boundary is where z = 0. For w = [1, −0.5] and b = 0.5, that is x₁ − 0.5x₂ + 0.5 = 0. One side is class 1 and the other is class 0. It is the same w·x + b = 0 idea as the SVM hyperplane.</p><p>Unlike logistic regression, a perceptron gives no probability, only a hard 0 or 1. That is one reason to prefer logistic regression.</p></div>
+ <div><h3>Why do we need the bias?</h3><p>Without b, every line must pass through (0, 0). It can rotate but not slide. Also, at x = (0, 0) every weight is multiplied by 0, so z = 0 and the output is stuck at step(0) = 1. Only b can change it.</p>
+  <div class="exam"><b>Write this</b>The bias is a trainable parameter that shifts the decision boundary away from the origin. It lets the neuron produce the correct output even when all inputs are zero.</div></div></div>
+ <h3>Several outputs at once</h3><p>A perceptron is one layer of TLUs, each connected to every input. Three TLUs with 2 inputs give three yes/no answers, and have 3 × (2 weights + 1 bias) = <b>9</b> parameters. This is a multi-output classifier.</p>
+ <p class="note">Your files disagree on one point. Page 27 of the SLP file says that with zero inputs and no bias the neuron outputs zero. With this course's Heaviside step it outputs 1, as Week 13 slide 19 says. Also, the perceptron diagrams label every input x₁. Read them as x₁, x₂, x₃, x₄.</p>
+</div></section>
+
+<section class="band" id="learn"><div class="in">
+ <h2>Learning: change the weights only after a mistake</h2>
+ <div class="two"><div><p class="eq"><strong>e = y − ŷ</strong> &nbsp; target minus prediction<br><strong>wᵢ ← wᵢ + η e xᵢ</strong><br><strong>b ← b + η e</strong></p><p>η (eta, also written α) is the learning rate. It sets the size of each correction. An archer who corrects too much overshoots, and one who corrects too little takes a long time.</p>
+  <table><thead><tr><th>Case</th><th>e</th><th>Effect</th></tr></thead><tbody><tr><td>Correct</td><td>0</td><td>Nothing changes</td></tr><tr><td>ŷ = 0, y = 1</td><td>+1</td><td>Active weights go up, so z rises</td></tr><tr><td>ŷ = 1, y = 0</td><td>−1</td><td>Active weights go down, so z falls</td></tr></tbody></table><p>If xᵢ = 0, that weight does not change. It did not cause the mistake.</p></div>
+ <div><h3>The training loop</h3><ol><li>Start w and b at zero or small random values.</li><li>Take one example and compute z and ŷ.</li><li>Compute e = y − ŷ.</li><li>Update every weight and the bias.</li><li>Repeat for all examples. That is one <b>epoch</b>. Stop when an epoch has zero mistakes, or at a maximum number of epochs.</li></ol>
+  <div class="exam"><b>Write this</b>Perceptron convergence theorem: if the classes are linearly separable, the learning rule reaches a solution after a finite number of updates. If they are not, it never settles.</div></div></div>
+ <div class="warn"><h3 style="margin-top:.4em">The SLP file prints the rule with the letters swapped</h3><p>Pages 19, 20, 31 and 32 show w + η(ŷ − y)x. On page 31, ŷ means the <b>target</b>. On page 30 and in Week 13, ŷ means the <b>prediction</b>. To be safe, always write <b>target minus prediction</b>. Here is the wrong order tested on the AND gate: after 20 epochs the weights had grown to (2.2, 1.9) with b = 6, and the neuron answered 1 every time.</p></div>
+ <div class="calc"><h3>Trainer, and the answer to your homework</h3><p>The slides start the AND gate at w = (0.2, −0.1), b = 0, η = 0.1. Shaded rows are mistakes. Every row uses the weights from the row above.</p>
+  <div class="row" id="gates"></div><div class="f"><label>w₁<input type="text" id="t0" value="0.2" autocomplete="off"></label><label>w₂<input type="text" id="t1" value="-0.1" autocomplete="off"></label><label>b<input type="text" id="t2" value="0" autocomplete="off"></label><label>η<input type="text" id="t3" value="0.1" autocomplete="off"></label></div>
+  <div class="two"><div><div class="row"><button class="go" id="tn">Next row</button><button id="tb">Back</button><button id="te">Go to the end</button></div><div id="tsay" aria-live="polite" style="min-height:12.5em"></div></div><svg id="tplot" role="img" aria-label="The four inputs and the current decision line"></svg></div>
+  <p id="tres"></p><div class="scroll"><table class="tr" id="ttab"></table></div></div>
+ <details><summary>Is that the only correct final answer for AND?</summary><div><p>No. A different start, learning rate or order of rows can end at different weights. Any w and b that give zero mistakes in a full epoch are correct. Show the table so the examiner can follow it.</p></div></details>
+ <details><summary>In the first row x = (0, 0). Why does only the bias change?</summary><div><p>The update for each weight is η × e × xᵢ, and xᵢ is 0, so both weight updates are 0. The bias update is η × e, with no x in it. This is a good exam example of why the bias is needed.</p></div></details>
+</div></section>
+
+<section class="band tint" id="xor"><div class="in">
+ <h2>XOR: the staircase light one neuron cannot run</h2>
+ <div class="two"><div><p>A staircase light has two switches, and flipping either one changes it. It is on when exactly one switch is on. That is XOR.</p>
+  <p><b>Proof that one perceptron cannot do it:</b></p><p class="eq">(0, 0) → 0 needs b &lt; 0<br>(1, 0) → 1 needs w₁ + b ≥ 0<br>(0, 1) → 1 needs w₂ + b ≥ 0<br>Add the last two: w₁ + w₂ + 2b ≥ 0, so w₁ + w₂ + b ≥ −b &gt; 0<br><strong>So (1, 1) gives 1, but XOR needs 0. Contradiction.</strong></p>
+  <div class="exam"><b>Write this</b>XOR is not linearly separable. No single straight line can separate its two classes, so a single-layer perceptron cannot learn it. A multi-layer perceptron with a hidden layer can.</div></div>
+ <div><svg id="strip" role="img" aria-label="The four XOR points with two parallel lines. The points between the lines are class 1."></svg><p>Two neurons draw two lines. The third neuron says yes only to points <b>between</b> them.</p></div></div>
+ <div class="calc"><h3>Three networks from your MLP slides (Assignment 1)</h3><div class="row" id="nets"></div><div class="row" id="ins"></div>
+  <div class="two"><svg id="net" role="img" aria-label="A network with two inputs, two hidden neurons and one output"></svg><div id="nwork" aria-live="polite"></div></div>
+  <div class="scroll"><table id="ntab"></table></div></div>
+ <p class="note">On page 14 the number inside each circle is a threshold: the neuron fires if its sum reaches that number. A threshold of 1.5 is the same as a bias of −1.5. On page 12 all three graphs are labelled "x and y". They should be AND, OR and XOR, and the points in the OR and XOR graphs are not filled in correctly.</p>
+</div></section>
+
+<section class="band" id="mlp"><div class="in">
+ <h2>The multi-layer perceptron</h2>
+ <div class="two"><div><ul><li><b>Input layer:</b> one neuron per feature. It only passes values through.</li><li><b>Hidden layers:</b> one or more. They turn the input into more useful representations.</li><li><b>Output layer:</b> gives the prediction, one neuron per output.</li></ul><p>Every neuron connects to all neurons of the next layer, so the layers are called <b>dense</b> or <b>fully connected</b>. The slides compare a deep network to distillation: each layer filters the information and makes it purer.</p>
+  <div class="exam"><b>Write this</b>An MLP is a feed-forward network with one input layer, one or more hidden layers and one output layer. A network with two or more hidden layers is called a deep neural network (DNN).</div></div>
+ <div class="calc" style="margin-top:0"><h3>Count the parameters</h3><p>Between two layers: <b>(inputs × neurons) weights + one bias per neuron</b>.</p><div class="row" id="pp"></div><div class="f"><label>Layer sizes<input type="text" id="ps" value="2, 4, 3" style="width:190px" autocomplete="off"></label></div><div id="pout" aria-live="polite"></div></div></div>
+ <div class="warn"><h3 style="margin-top:.4em">Page 19 of the MLP file has a mistake</h3><p>It says every layer except the <b>input</b> layer includes a bias neuron. It should say except the <b>output</b> layer. The diagram beside it is right: bias neurons sit in the input and hidden layers, because a bias neuron feeds the next layer, and the output layer has none after it.</p></div>
+</div></section>
+
+<section class="band tint" id="gd"><div class="in">
+ <h2>Gradient descent: walk downhill in the fog</h2>
+ <p>With many weights you cannot guess the right values. So measure how wrong the network is, and change the weights to make that number smaller. The full loop has seven steps on slide 21:</p>
+ <div class="flow"><span>Input</span><span>Weights</span><span>Hidden layer</span><span>Activation</span><span>Loss</span><span class="b">Optimiser</span><span class="b">Update weights</span></div>
+ <p>The first five are <b>forward propagation</b>. The last two are <b>backward propagation</b>. The <b>loss function</b> compares predictions with true targets. The <b>optimiser</b>, such as gradient descent, uses the loss to adjust the weights.</p>
+ <div class="two"><div><p>You are lost on a mountain in thick fog and can only feel the slope under your feet. To reach the valley, step in the direction of the steepest way down.</p><p class="eq"><strong>W_new = W_old − η × ∂L/∂W</strong></p>
+  <ul><li><b>Left of the minimum:</b> slope is negative, so the weight increases.</li><li><b>Right of the minimum:</b> slope is positive, so the weight decreases.</li><li><b>At a minimum:</b> slope is 0, so W_new = W_old and it stops.</li></ul>
+  <div class="exam"><b>Write this</b>Gradient descent is an iterative optimisation algorithm. It updates the parameters in the direction opposite to the gradient of the cost function until it converges to a minimum.</div></div>
+ <div class="calc" style="margin-top:0"><h3>Try it: L = (w − 3)²</h3><label for="eta">Learning rate η = <b id="ev">0.1</b></label><input type="range" id="eta" min="0.02" max="1.1" step="0.02" value="0.1"><svg id="hill" role="img" aria-label="A U-shaped loss curve with the steps taken by gradient descent"></svg><div class="row"><button class="go" id="gs">Take a step</button><button id="gr">Restart at w = −1</button></div><div id="gsay" aria-live="polite" style="min-height:7em"></div></div></div>
+ <div class="two"><div><h3>The learning rate</h3><p><b>Too small:</b> many iterations, so training takes a long time. <b>Too large:</b> it jumps across the valley and may diverge. Slide 28 says it is usually kept at 0.001. Move the slider above 1.0 to see it diverge.</p></div>
+ <div><h3>Convex and non-convex</h3><p><b>Convex</b> (linear regression): one U-shape with a single global minimum and no traps. <b>Non-convex</b> (networks with non-linear activations): many local minima, plateaus and saddle points, so descent may get stuck. Better optimisers help.</p></div></div>
+ <p class="note">Slides 21 and 28 write the loss as y − y′. That is the error. As a loss it would let positive and negative errors cancel, so in calculations use a squared error such as ½(y − ŷ)², or cross-entropy. Slide 29 writes W_new ≫ W_old, but the change is only a small step, so &gt; is the right sign.</p>
+</div></section>
+
+<section class="band" id="bp"><div class="in">
+ <h2>Backpropagation: share the blame, layer by layer</h2>
+ <div class="two"><div><p>The output is wrong. Which weight caused it? A weight in the first layer affects the loss only through every neuron after it. The <b>chain rule</b> follows that path backwards and multiplies the slope of each link.</p>
+  <p>Slide 30 has inputs → HL₁ (output O₁) → output layer (output O₂) → loss.</p><p class="eq"><strong>∂L/∂W₅ = ∂L/∂O₂ × ∂O₂/∂W₅</strong><br><strong>∂L/∂W₁ = ∂L/∂O₂ × ∂O₂/∂O₁ × ∂O₁/∂W₁</strong></p>
+  <div class="exam"><b>Write this</b>Backpropagation makes a prediction in the forward pass, measures the error, then goes through each layer in reverse and uses the chain rule to find how much each connection contributed to the error. Gradient descent then adjusts the weights.</div></div>
+ <div><h3>The two questions the slides leave open</h3>
+  <details><summary>Slide 31: what is ∂L/∂W₄?</summary><div><p>W₄ also enters HL₁, so the path is the same. Only the last link changes.</p><p class="eq"><strong>∂L/∂W₄ = ∂L/∂O₂ × ∂O₂/∂O₁ × ∂O₁/∂W₄</strong></p></div></details>
+  <details><summary>Slide 32: what is ∂L/∂W₁ when there are two paths?</summary><div><p>HL₁ feeds two neurons, so W₁ reaches the loss by two routes. Multiply along each route, then <b>add</b> the routes.</p><p class="eq">Upper: ∂L/∂O₃₁ × ∂O₃₁/∂O₂₁ × ∂O₂₁/∂O₁₁ × ∂O₁₁/∂W₁<br>Lower: ∂L/∂O₃₁ × ∂O₃₁/∂O₂₂ × ∂O₂₂/∂O₁₂ × ∂O₁₂/∂W₁<br><strong>∂L/∂W₁ = Upper + Lower</strong></p><p class="note">Slide 33 gives a shorter version that skips one neuron in each route. Writing every link is safer. On slide 31, "∂O₂/∂O_q" is a typing error for ∂O₂/∂O₁.</p></div></details></div></div>
+ <div class="calc"><h3>With numbers: one input, one hidden neuron, one output</h3><p class="note">Beyond the slides: they give only the symbols. This uses sigmoid neurons and L = ½(y − ŷ)², with the slide's names W₁ and W₅.</p>
+  <div class="f"><label>x<input type="text" id="b0" value="1" autocomplete="off"></label><label>W₁<input type="text" id="b1" value="0.5" autocomplete="off"></label><label>b₁<input type="text" id="b2" value="0" autocomplete="off"></label><label>W₅<input type="text" id="b3" value="0.8" autocomplete="off"></label><label>b₂<input type="text" id="b4" value="0" autocomplete="off"></label><label>Target y<input type="text" id="b5" value="1" autocomplete="off"></label><label>η<input type="text" id="b6" value="0.5" autocomplete="off"></label></div><div id="bout" aria-live="polite"></div></div>
+</div></section>
+
+<section class="band tint" id="act"><div class="in">
+ <h2>Activation functions: from a switch to a dimmer</h2>
+ <div class="two"><div><h3>Why must they be non-linear?</h3><p>Stack two linear layers and see what happens:</p><p class="eq">Layer 1: h = 2x + 1<br>Layer 2: y = 3h − 4 = 3(2x + 1) − 4 = <strong>6x − 1</strong></p><p>Two layers became one straight line. Without a non-linear activation, a hundred layers would do no more than one, and XOR would stay impossible.</p>
+  <div class="exam"><b>Write this</b>Non-linear activation functions allow a network to learn complex, non-linear patterns. A composition of linear functions is still linear, so without them depth adds no power.</div></div>
+ <div><h3>Why not the step function?</h3><p>Its graph has only flat parts, so its slope is 0. Backpropagation multiplies by that slope, so every gradient becomes 0 and no weight is updated. It is also only useful for two classes.</p><p>Sigmoid is a dimmer: it changes smoothly and has a non-zero slope everywhere, so gradient descent makes some progress at every step.</p></div></div>
+ <label for="za"><b>Move z and compare: z = <span id="zv">1.0</span></b></label><input type="range" id="za" min="-6" max="6" step="0.1" value="1"><svg id="curves" role="img" aria-label="Graphs of step, sigmoid, tanh and ReLU with the current z marked"></svg>
+ <table class="stack" style="margin-top:14px"><thead><tr><th>Function</th><th>Formula and range</th><th>Slope</th><th>Where it is used</th></tr></thead><tbody><tr><td>Step</td><td>0 or 1</td><td>0</td><td>The classic perceptron</td></tr><tr><td>Sigmoid</td><td>1 / (1 + e⁻ᶻ), from 0 to 1</td><td>σ(1 − σ), at most 0.25</td><td>Logistic regression, output layer for two classes</td></tr><tr><td>Tanh</td><td>From −1 to 1</td><td>1 − tanh²z, at most 1</td><td>A sigmoid centred on 0</td></tr><tr><td>ReLU</td><td>max(0, z)</td><td>1 if z &gt; 0, else 0</td><td>The default for hidden layers in deep networks</td></tr></tbody></table>
+ <h3>Vanishing gradient</h3><p>It is in the contents of the MLP file, but no slide explains it, so learn it. The chain rule multiplies one slope per layer. With sigmoid, each slope is at most 0.25. Multiply several of them and almost nothing reaches the first layers:</p>
+ <div id="van"></div>
+ <div class="exam"><b>Write this</b>In deep networks with sigmoid or tanh activations, gradients are multiplied by small derivatives at every layer. They shrink towards zero, so the early layers learn very slowly. ReLU reduces this problem because its slope is 1 for positive inputs.</div>
+ <p class="note">Beyond the slides: the largest possible slope figures and the explanation of vanishing gradients.</p>
+</div></section>
+
+<section class="band" id="code"><div class="in">
+ <h2>The code, and what it really does</h2>
+ <div class="two"><div><h3>One perceptron in scikit-learn</h3><pre tabindex="0" role="group" aria-label="Python code">from sklearn.datasets import load_iris
+from sklearn.linear_model import Perceptron
+
+iris = load_iris()
+X = iris.data[:, (2, 3)]   <i># petal length, width</i>
+y = (iris.target == 0).astype(int)  <i># setosa?</i>
+
+clf = Perceptron(random_state=42)
+clf.fit(X, y)              <i># learn w and b</i>
+clf.predict([[2, 0.5]])    <i># array([1])</i></pre>
+  <p>When you run it, it learns <code>coef_ = [[−1.4, −2.2]]</code> and <code>intercept_ = [4]</code>, which are w and b. Check the prediction by hand:</p><p class="eq">z = −1.4 × 2 − 2.2 × 0.5 + 4 = <b>0.1</b>, and 0.1 ≥ 0, so ŷ = <strong>1, setosa</strong></p></div>
+ <div><h3>An MLP for XOR in Keras</h3><pre tabindex="0" role="group" aria-label="Python code">X = np.array([[0,0],[0,1],[1,0],[1,1]])
+y = np.array([[0],[1],[1],[0]])
+
+model = Sequential()
+<i># hidden layer: 2 neurons, ReLU</i>
+model.add(Dense(2, input_dim=2, activation='relu'))
+<i># output layer: 1 neuron, gives 0 to 1</i>
+model.add(Dense(1, activation='sigmoid'))
+
+model.compile(optimizer='adam',
+              loss='binary_crossentropy',
+              metrics=['accuracy'])
+model.fit(X, y, epochs=10000, verbose=0)
+<i># round 0.98 to 1, 0.03 to 0</i>
+np.round(model.predict(X))</pre>
+  <p>It has (2×2 + 2) + (2×1 + 1) = <b>9</b> parameters. <b>Do not expect 100% every time.</b> In a simulation of this same network from 300 random starts, only 50 reached 100%. Most stopped at 75%, because a ReLU neuron can get stuck at 0. With 8 hidden neurons, 261 of 300 succeeded.</p></div></div>
+ <h3>The bowler exercise (slide 30), answered</h3>
+ <div class="two"><div><ul><li><b>Inputs:</b> x₁ practice hours, x₂ rest hours, x₃ match hours, and a bias input fixed at 1.</li><li><b>Weights:</b> w₁, w₂, w₃ and b, starting at 0.</li><li><b>Weighted sum:</b> z = w₁x₁ + w₂x₂ + w₃x₃ + b.</li><li><b>Activation:</b> Heaviside step. <b>Output:</b> Yes = 1, No = 0.</li><li><b>Training:</b> for each player find e = y − ŷ, update the weights and b, and repeat until an epoch has no mistakes.</li></ul></div>
+ <div><p><b>Why scale first?</b> 200 practice hours would swamp 10 match hours in z, and one update would change w₁ by 20 times as much as w₃.</p><p>With the hours divided by 100 and η = 0.1, it converges in epoch 6:</p><p class="eq"><strong>w = (−0.32, 0.26, 0.30), b = 0.1</strong></p><p>So rest and match hours push towards a wicket, and practice hours push against it, in these five players.</p></div></div>
+</div></section>
+
+<section class="band tint" id="prac"><div class="in">
+ <h2>Practice until each step is automatic</h2>
+ <p>Solve on paper, then check. Every new question has new numbers. Fractions work too.</p>
+ <div class="row" id="ptype" role="group" aria-label="Question type"></div>
+ <div class="calc"><div id="pq"></div><div class="f" id="pf"></div><div class="row"><button class="go" id="pchk">Check</button><button id="pnew">New question</button></div><p id="pfb" aria-live="polite" style="min-height:1.6em"></p><details id="pd"><summary>Show the working</summary><div id="pw"></div></details></div>
+</div></section>
+
+<section class="band" id="test"><div class="in">
+ <h2>Quiz</h2><p><b id="score">0 of 14 answered</b></p><div class="two"><div id="q1"></div><div id="q2"></div></div>
+ <h3>Why, how and what-if questions</h3><p>Answer aloud first, then compare your wording. The first three are the exit ticket on slide 33.</p>
+ <details><summary>Why do we need the bias b?</summary><div><p>It shifts the decision boundary away from the origin. Without it, every boundary passes through (0, 0), and the output for a zero input cannot be changed, because all weights are multiplied by zero.</p></div></details>
+ <details><summary>ŷ = 1 but y = 0. What is e, and what happens to the weights?</summary><div><p>e = y − ŷ = 0 − 1 = −1. It is a false alarm, so the weights of the active inputs and the bias are decreased by η × xᵢ and η. This lowers z for that input next time.</p></div></details>
+ <details><summary>Why can one perceptron not learn XOR?</summary><div><p>Its decision boundary is a single straight line, and XOR is not linearly separable. The two points of class 1 are on opposite corners, so no single line can put them on one side and the class 0 points on the other.</p></div></details>
+ <details><summary>What if you train a perceptron on data that is not linearly separable?</summary><div><p>It never settles. Each update fixes one example and breaks another, so the weights keep changing. A maximum number of epochs must be set as a stopping condition.</p></div></details>
+ <details><summary>How does a hidden layer solve XOR?</summary><div><p>Each hidden neuron draws one line. One computes OR and the other computes NAND. The output neuron computes AND of the two, so it fires only for points between the two lines, which are exactly (0, 1) and (1, 0).</p></div></details>
+ <details><summary>Why is the step function replaced by sigmoid in an MLP?</summary><div><p>The step function is flat, so its gradient is zero and gradient descent cannot move. The sigmoid has a well-defined non-zero derivative everywhere, so backpropagation can update the weights.</p></div></details>
+ <details><summary>What is the difference between forward and backward propagation?</summary><div><p>Forward propagation passes the input through the layers to produce a prediction and the loss. Backward propagation passes the error from the output back to the input side, computing the gradient of the loss for each weight so that it can be updated.</p></div></details>
+ <details><summary>What if the learning rate is very large?</summary><div><p>Each step jumps over the minimum to the other side. The loss may swing back and forth or grow, so the algorithm can diverge instead of converging.</p></div></details>
+ <details><summary>How is the perceptron rule different from Hebb's rule?</summary><div><p>Hebb's rule strengthens a connection whenever two neurons are active together. The perceptron rule takes the error into account: it changes the weights only when the prediction is wrong, and it does not reinforce connections that lead to a wrong output.</p></div></details>
+ <details><summary>What if every neuron in a deep network used y = mx + b as its activation?</summary><div><p>The whole network would be one linear function, whatever its depth. It could separate only linearly separable classes, exactly like a single layer.</p></div></details>
+</div></section>
+
+<section class="band vi" id="sheet"><div class="in"><h2>Revision sheet</h2><div class="two">
+ <div><h3>Formulas</h3><table><tbody id="fs"></tbody></table></div><div><h3>Swap everyday words for exam terms</h3><table><tbody id="ws"></tbody></table></div></div></div></section>
+</main>
+
+<footer class="sf"><div class="sf-in"><a href="k-means.html">Previous: K-Means clustering</a><a href="ensembles.html">Next: Ensemble learning</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),r9=v=>Math.round(v*1e9)/1e9||0,fx=(x,d=4)=>String(Math.round((x+Math.sign(x)*1e-12)*10**d)/10**d||0).replace('-','−'),sum=a=>a.reduce((x,y)=>x+y,0);
+const one=s=>{s=s.trim().replace(/[−–]/g,'-').replace(/^\+/,'');const m=s.match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);return m?m[1]/m[2]:s===''?NaN:Number(s)},pr=x=>x<0?`(${fx(x)})`:fx(x);
+const eq=a=>`<p class="eq">${a.join('<br>')}</p>`,hl=s=>`<strong>${s}</strong>`,step=z=>r9(z)>=0?1:0,sg=z=>1/(1+Math.exp(-z)),plus=b=>b<0?` − ${fx(-b)}`:` + ${fx(b)}`;
+const zline=(w,x,b)=>`${w.map((v,i)=>`${pr(v)}×${pr(x[i])}`).join(' + ')}${plus(b)}`,dotb=(w,x,b)=>r9(sum(w.map((v,i)=>v*x[i]))+b);
+const press=(box,f)=>[...$(box).children].forEach((b,i)=>b.setAttribute('aria-pressed',f(i)));
+const btns=(box,names,fn)=>{$(box).innerHTML=names.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');$(box).onclick=e=>{const b=e.target.closest('button');if(b)fn(+b.dataset.i)}};
+
+/* ---------- hero neuron ---------- */
+const HN=['Friends are going','Exam tomorrow','Weather is nice'];let hx=[1,0,1],hw=[2,-3,1],hb=-1;
+$('hc').innerHTML=HN.map((n,i)=>`<div class="ctl"><button id="h${i}" aria-pressed="true">${n}</button><input type="range" id="w${i}" min="-4" max="4" step="0.5" aria-label="Weight of ${n}"><b id="v${i}"></b></div>`).join('')+`<div class="ctl"><span>Bias (reluctance)</span><input type="range" id="w3" min="-4" max="4" step="0.5" aria-label="Bias"><b id="v3"></b></div>`;
+function neuron(){const svg=$('neu'),W=svg.clientWidth||600,H=Math.max(330,Math.min(410,W*.68)),z=dotb(hw,hx,hb),on=step(z),mx=W*.56,my=H*.5,R=Math.min(86,W*.17),bx=W-Math.max(46,W*.1),by=H*.42,sx=Math.max(30,W*.07),ys=[.15,.38,.61,.85].map(v=>v*H);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ let s=`<rect width="${W}" height="${H}" rx="12" fill="var(--deep)"/>`;
+ [...hw,hb].forEach((w,i)=>{const act=i===3||hx[i],y=ys[i],c=!act||!w?'#6f62bd':w>0?'#ffb067':'#6cc6f5',ey=my+R*(.35+.1*i)-R*.2;s+=`<path d="M${sx+22} ${y}C${W*.3} ${y} ${W*.26} ${ey} ${mx-R*.9} ${ey}" fill="none" stroke="${c}" stroke-width="${act?2+Math.abs(w)*2.2:2}" stroke-linecap="round" ${act?'':'stroke-dasharray="3 7"'}/>`;
+  const lx=sx+Math.min(66,W*.13),ly=y-11;if(i<3)s+=`<text x="${lx}" y="${ly}" font-size="15" font-weight="700" fill="${act?c:'#a79ce0'}" stroke="var(--deep)" stroke-width="5" paint-order="stroke">${w>0?'+':''}${fx(w)}</text>`;
+  s+=i<3?`<rect x="${sx-17}" y="${y-24}" width="34" height="48" rx="6" fill="#f4f2fd"/><rect x="${sx-9}" y="${y-15}" width="18" height="30" rx="3" fill="#cfc8ee"/><rect x="${sx-9}" y="${hx[i]?y-15:y}" width="18" height="15" rx="3" fill="${hx[i]?'#ffe04a':'#8883a3'}"/>`:`<circle cx="${sx}" cy="${y}" r="17" fill="#ffe04a"/><text x="${sx}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#1b1638">1</text>`;
+  s+=i<3?`<text x="${sx}" y="${y+40}" text-anchor="middle" font-size="13.5" fill="#dcd6ff">x${'₁₂₃'[i]} = ${hx[i]}</text>`:`<text x="${sx+26}" y="${y+24}" font-size="14" font-weight="700" fill="${c}">bias ${w>0?'+':''}${fx(w)}</text>`});
+ /* wire to the bulb */
+ s+=`<path d="M${mx+R*.9} ${my}H${bx}V${by+48}" fill="none" stroke="${on?'#ffe04a':'#6f62bd'}" stroke-width="5"/>`;
+ const a=Math.max(-1,Math.min(1,z/6))*80*Math.PI/180,P=(d,r)=>`${mx+Math.sin(d)*r} ${my+R*.3-Math.cos(d)*r}`,D=80*Math.PI/180;
+ s+=`<rect x="${mx-R}" y="${my-R*.95}" width="${2*R}" height="${R*1.9}" rx="12" fill="#f4f2fd"/><path d="M${P(0,R*.95)}A${R*.95} ${R*.95} 0 0 1 ${P(D,R*.95)}L${P(D,R*.72)}A${R*.72} ${R*.72} 0 0 0 ${P(0,R*.72)}Z" fill="#ffe04a"/><path d="M${P(-D,R*.95)}A${R*.95} ${R*.95} 0 0 1 ${P(0,R*.95)}L${P(0,R*.72)}A${R*.72} ${R*.72} 0 0 0 ${P(-D,R*.72)}Z" fill="#c4bde6"/><line x1="${P(0,R*.98).split(' ')[0]}" y1="${P(0,R*.98).split(' ')[1]}" x2="${P(0,R*.66).split(' ')[0]}" y2="${P(0,R*.66).split(' ')[1]}" stroke="#1b1638" stroke-width="3"/>`;
+ const [nx,ny]=P(a,R*.84).split(' ');s+=`<line x1="${mx}" y1="${my+R*.3}" x2="${nx}" y2="${ny}" stroke="#c02445" stroke-width="4" stroke-linecap="round"/><circle cx="${mx}" cy="${my+R*.3}" r="7" fill="#1b1638"/><text x="${mx}" y="${my+R*.8}" text-anchor="middle" font-size="${Math.min(21,R*.27)}" font-weight="700" fill="#1b1638">z = ${fx(z)}</text>`;
+ if(on)s+=`<circle cx="${bx}" cy="${by}" r="46" fill="#ffe04a" opacity=".22"/>`;
+ s+=`<path d="M${bx-13} ${by+27}h26v17a6 6 0 0 1-6 6h-14a6 6 0 0 1-6-6z" fill="#a9a2cc"/><path d="M${bx-13} ${by+33}h26m-26 7h26" stroke="#6b6394" stroke-width="2"/><path d="M${bx-12} ${by+28}C${bx-12} ${by+15} ${bx-28} ${by+12} ${bx-28} ${by-6}A28 28 0 1 1 ${bx+28} ${by-6}C${bx+28} ${by+12} ${bx+12} ${by+15} ${bx+12} ${by+28}Z" fill="${on?'#ffe04a':'#8f86c9'}"/><path d="M${bx-9} ${by+26}l-3-24 7 6 5-8 5 8 7-6-3 24" fill="none" stroke="${on?'#b86a00':'#5a5196'}" stroke-width="2.5" stroke-linejoin="round"/><path d="M${bx-16} ${by-14}q4-10 13-12" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>`;
+ s+=`<text x="${bx}" y="${by-48}" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">${on?'GO':'STAY'}</text>`;svg.innerHTML=s;
+ $('hz').innerHTML=`z = ${zline(hw,hx,hb)} = <b>${fx(z)}</b>. ${on?'That is 0 or more, so ŷ = 1: go for chai.':'That is below 0, so ŷ = 0: stay home.'}`;
+ HN.forEach((n,i)=>{$('h'+i).setAttribute('aria-pressed',!!hx[i]);$('h'+i).textContent=`${n}: ${hx[i]?'on':'off'}`});[...hw,hb].forEach((v,i)=>{$('w'+i).value=v;$('v'+i).textContent=(v>0?'+':'')+fx(v)});
+ const dfl=hw.join()==='2,-3,1'&&hb===-1;press('hp',i=>dfl&&hx.join()===(i?'1,1,1':'1,0,1'))}
+btns('hp',['Tonight, slide 15','Exam tomorrow'],i=>{hw=[2,-3,1];hb=-1;hx=i?[1,1,1]:[1,0,1];neuron()});
+HN.forEach((_,i)=>{$('h'+i).onclick=()=>{hx[i]=1-hx[i];neuron()}});for(let i=0;i<4;i++)$('w'+i).oninput=e=>{const v=+e.target.value;if(i<3)hw[i]=v;else hb=v;neuron()};
+
+/* ---------- output calculator ---------- */
+const NP=[['Slide 16',2,3,.6,.8,-2],['Slide 17, no. 1',1,1,1,-.5,.5],['No. 2',2,1,1,-.5,.5],['No. 3',0,3,1,-.5,.5]];
+const nwork=(x,w,b)=>{const z=dotb(w,x,b),p=w.map((v,i)=>r9(v*x[i]));return eq([`z = ${zline(w,x,b)}`,`&nbsp;&nbsp;= ${p.map((v,i)=>i?(v<0?`− ${fx(-v)}`:`+ ${fx(v)}`):fx(v)).join(' ')}${plus(b)} = <b>${fx(z)}</b>`,hl(`ŷ = step(${fx(z)}) = ${step(z)}, because ${fx(z)} ${step(z)?'≥':'<'} 0`)])};
+function nc(){const v=[0,1,2,3,4].map(i=>one($('n'+i).value));$('nout').innerHTML=v.some(isNaN)?'<p>Fill in all five boxes.</p>':nwork([v[0],v[1]],[v[2],v[3]],v[4]);press('np',i=>NP[i].slice(1).every((q,j)=>q===v[j]))}
+const setN=i=>{NP[i].slice(1).forEach((v,j)=>$('n'+j).value=v);nc()};btns('np',NP.map(n=>n[0]),setN);for(let i=0;i<5;i++)$('n'+i).oninput=nc;
+
+/* ---------- trainer ---------- */
+const X4=[[0,0],[0,1],[1,0],[1,1]],GT={AND:[0,0,0,1],OR:[0,1,1,1],NAND:[1,1,1,0],XOR:[0,1,1,0]},GN=Object.keys(GT);
+function train(Y,w,b,eta,max=30){const rows=[];let done=0;for(let ep=1;ep<=max&&!done;ep++){let bad=0;X4.forEach((x,i)=>{const z=dotb(w,x,b),p=step(z),e=Y[i]-p,w0=w,b0=b;if(e)bad++;w=w.map((v,k)=>r9(v+eta*e*x[k]));b=r9(b+eta*e);rows.push({ep,x,y:Y[i],z,p,e,w0,b0,w,b})});if(!bad)done=ep}return{rows,done,w,b}}
+const rowWork=(r,eta)=>eq([`z = ${zline(r.w0,r.x,r.b0)} = <b>${fx(r.z)}</b>, so ŷ = <b>${r.p}</b>`,`e = y − ŷ = ${r.y} − ${r.p} = <b>${fx(r.e)}</b>${r.e?'':', so nothing changes'}`,...(r.e?[`w₁ = ${fx(r.w0[0])} + ${fx(eta)}×${pr(r.e)}×${r.x[0]} = <b>${fx(r.w[0])}</b>`,`w₂ = ${fx(r.w0[1])} + ${fx(eta)}×${pr(r.e)}×${r.x[1]} = <b>${fx(r.w[1])}</b>`,`b = ${fx(r.b0)} + ${fx(eta)}×${pr(r.e)} = <b>${fx(r.b)}</b>`]:[])]);
+const tabRows=(rows,cur)=>{let ep=0;return`<thead><tr><th>x</th><th>y</th><th>z</th><th>ŷ</th><th>e</th><th>w₁</th><th>w₂</th><th>b</th></tr></thead><tbody>${rows.map((r,i)=>(r.ep!==ep&&(ep=r.ep)?`<tr class="ep"><td colspan="8">Epoch ${r.ep}</td></tr>`:'')+`<tr class="${r.e?'er':''} ${i===cur?'cur':''}"><td>(${r.x.join(', ')})</td><td>${r.y}</td><td>${fx(r.z)}</td><td>${r.p}</td><td>${r.e>0?'+':''}${fx(r.e)}</td><td>${fx(r.w[0])}</td><td>${fx(r.w[1])}</td><td>${fx(r.b)}</td></tr>`).join('')}</tbody>`};
+let gate=0,T,at=0,ETA=.1;
+/* half-plane w.x+b>=0 clipped to the drawing square */
+const clip=(w,b,lo,hi)=>{const S=[[lo,lo],[hi,lo],[hi,hi],[lo,hi]],f=p=>w[0]*p[0]+w[1]*p[1]+b,o=[];S.forEach((p,i)=>{const q=S[(i+1)%4],a=f(p),c=f(q);if(a>=0)o.push(p);if((a>=0)!==(c>=0)){const t=a/(a-c);o.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}});return o};
+function plane(svg,Y,shapes,note){const W=Math.min(svg.parentElement.clientWidth,svg.clientWidth||400),S=Math.min(W,340),lo=-.5,hi=1.5,X=v=>(W-S)/2+(v-lo)/(hi-lo)*S,Q=v=>S-(v-lo)/(hi-lo)*S,id=svg.id;svg.setAttribute('viewBox',`0 0 ${W} ${S}`);svg.style.height=S+'px';
+ let s=`<defs><clipPath id="k${id}"><rect x="${(W-S)/2}" width="${S}" height="${S}" rx="8"/></clipPath></defs><g clip-path="url(#k${id})"><rect x="${(W-S)/2}" width="${S}" height="${S}" fill="var(--auto1)"/>`;
+ for(const p of shapes.poly)if(p.length)s+=`<polygon points="${p.map(q=>X(q[0])+','+Q(q[1])).join(' ')}" fill="var(--auto2)"/>`;
+ s+=`<path d="M${X(lo)} ${Q(0)}H${X(hi)}M${X(0)} ${Q(lo)}V${Q(hi)}" stroke="var(--soft)" stroke-width="1.5"/>`;for(const[a,c]of shapes.line)s+=`<line x1="${X(a[0])}" y1="${Q(a[1])}" x2="${X(c[0])}" y2="${Q(c[1])}" stroke="var(--ln)" stroke-width="4"/>`;
+ X4.forEach((p,i)=>{const bad=shapes.pred&&shapes.pred(p)!==Y[i];s+=(bad?`<circle cx="${X(p[0])}" cy="${Q(p[1])}" r="21" fill="none" stroke="var(--bad)" stroke-width="4"/>`:'')+`<circle cx="${X(p[0])}" cy="${Q(p[1])}" r="13" fill="${Y[i]?'#ffc800':'#1b1638'}" stroke="#fff" stroke-width="2.5"/><text x="${X(p[0])}" y="${Q(p[1])+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${Y[i]?'#1b1638':'#fff'}">${Y[i]}</text><text x="${X(p[0])+(p[0]?0:0)}" y="${Q(p[1])+36}" text-anchor="middle" font-size="13.5" fill="var(--ink)">(${p.join(', ')})</text>`});
+ svg.innerHTML=s+(note?`<text x="${W/2}" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${note}</text>`:'')+'</g>'}
+const edge=(w,b)=>{const p=clip(w,b,-.5,1.5),f=q=>Math.abs(w[0]*q[0]+w[1]*q[1]+b)<1e-7,e=p.filter(f);return e.length>1?[[e[0],e[e.length-1]]]:[]};
+function tshow(){const r=T.rows[at],Y=GT[GN[gate]];$('tsay').innerHTML=`<p><b>Epoch ${r.ep}, x = (${r.x.join(', ')}), target ${r.y}</b></p>${rowWork(r,ETA)}`;$('tn').disabled=$('te').disabled=at===T.rows.length-1;$('tb').disabled=!at;
+ const flat=!r.w[0]&&!r.w[1];plane($('tplot'),Y,{poly:flat?(step(r.b)?[clip([0,0],1,-.5,1.5)]:[]):[clip(r.w,r.b,-.5,1.5)],line:flat?[]:edge(r.w,r.b),pred:p=>step(dotb(r.w,p,r.b))},'After this row. Yellow side: ŷ = 1');$('ttab').innerHTML=tabRows(T.rows,at)}
+function tr(keep){const v=[0,1,2,3].map(i=>one($('t'+i).value));press('gates',i=>i===gate);if(v.some(isNaN)||v[3]<=0){$('tres').textContent='Enter numbers for w₁, w₂, b and a learning rate above 0.';return}ETA=v[3];T=train(GT[GN[gate]],[v[0],v[1]],v[2],v[3],gate===3?8:40);at=0;
+ $('tres').innerHTML=T.done?`<b>Epoch ${T.done} has zero mistakes, so training stops. Final: w = (${fx(T.w[0])}, ${fx(T.w[1])}), b = ${fx(T.b)}.</b>`:gate===3?'<b>XOR never settles.</b> Only 8 epochs are shown. Every epoch has mistakes, and more epochs would not help.':'It has not converged in 40 epochs. Try a larger learning rate or a start closer to 0.';tshow()}
+btns('gates',GN,i=>{gate=i;tr()});for(let i=0;i<4;i++)$('t'+i).oninput=()=>tr();$('tn').onclick=()=>{at++;tshow()};$('tb').onclick=()=>{at--;tshow()};$('te').onclick=()=>{at=T.rows.length-1;tshow()};
+
+/* ---------- XOR networks ---------- */
+const NT=[{n:'OR, NAND, then AND (page 14)',h:[[[1,1],-.5,'OR'],[[-1,-1],1.5,'NAND']],o:[[1,1],-1.5,'AND'],f:step},{n:'AND, OR (page 9)',h:[[[1,1],-1.5,'AND'],[[1,1],-.5,'OR']],o:[[-1,1],-.5,'OR but not AND'],f:step},{n:'Sigmoid (page 15)',h:[[[20,20],-10,'OR'],[[-20,-20],30,'NAND']],o:[[20,20],-30,'AND'],f:sg}];let ni=0,xi=1;
+const run=(N,x)=>{const zh=N.h.map(h=>dotb(h[0],x,h[1])),h=zh.map(N.f),zo=N.f===sg?sum(N.o[0].map((w,i)=>w*h[i]))+N.o[1]:dotb(N.o[0],h,N.o[1]);return{zh,h,zo,y:N.f(zo)}};
+const rs=v=>v===0||v===1?String(v):`≈ ${Math.round(v)}`;
+function net(){const N=NT[ni],x=X4[xi],q=run(N,x),svg=$('net'),W=Math.min(svg.clientWidth||460,520),H=270,s3=N.f===sg,A=[[44,70],[44,200]],B=[[W*.48,70],[W*.48,200]],O=[W-48,135];press('nets',i=>i===ni);press('ins',i=>i===xi);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H*(svg.clientWidth||W)/W+'px';
+ const wire=(a,b,w,on,t,dy=0)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${on?(w>0?'var(--up)':'var(--dn)'):'var(--off)'}" stroke-width="${on?4:2}" ${on?'':'stroke-dasharray="4 6"'}/><rect x="${a[0]+(b[0]-a[0])*t-17}" y="${a[1]+(b[1]-a[1])*t-11+dy}" width="34" height="21" rx="4" fill="var(--bg)"/><text x="${a[0]+(b[0]-a[0])*t}" y="${a[1]+(b[1]-a[1])*t+5+dy}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${fx(w)}</text>`;
+ let s='';N.h.forEach((h,j)=>A.forEach((a,i)=>s+=wire(a,B[j],h[0][i],x[i],i===j?.42:.27)));B.forEach((b,j)=>s+=wire(b,O,N.o[0][j],q.h[j]>.5,.5));
+ const nd=(p,v,t,b,r=26)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${v>.5?'#ffe04a':'var(--auto3)'}" stroke="var(--ln)" stroke-width="3"/><text x="${p[0]}" y="${p[1]+7}" text-anchor="middle" font-size="20" font-weight="700" fill="${v>.5?'#1b1638':'var(--ink)'}">${Math.round(v)}</text><text x="${p[0]}" y="${p[1]+(p[1]>135?46:-36)}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${t}</text>${b!=null?`<text x="${p[0]}" y="${p[1]+(p[1]>135?63:p[1]<135?44:46)}" text-anchor="middle" font-size="13.5" fill="var(--soft)">b = ${fx(b)}</text>`:''}`;
+ s+=nd(A[0],x[0],'x₁',null,22)+nd(A[1],x[1],'x₂',null,22)+nd(B[0],q.h[0],'h₁: '+N.h[0][2],N.h[0][1])+nd(B[1],q.h[1],'h₂: '+N.h[1][2],N.h[1][1])+nd(O,q.y,'ŷ',N.o[1]);svg.innerHTML=s;
+ const F=s3?'σ':'step',hr=q.h.map(v=>s3?Math.round(v):v);$('nwork').innerHTML=`<p><b>Input (${x.join(', ')})</b></p>`+eq([...N.h.map((h,j)=>`h${'₁₂'[j]} = ${F}(${zline(h[0],x,h[1])}) = ${F}(${fx(q.zh[j])}) ${s3?'≈':'='} <b>${hr[j]}</b>`),`ŷ = ${F}(${zline(N.o[0],hr,N.o[1])}) = ${F}(${fx(sum(N.o[0].map((w,i)=>w*hr[i]))+N.o[1])}) ${s3?'≈':'='} <b>${Math.round(q.y)}</b>`,hl(`Target XOR = ${GT.XOR[xi]}, so it is correct`)]);
+ $('ntab').innerHTML=`<thead><tr><th>x₁, x₂</th><th>h₁ (${N.h[0][2]})</th><th>h₂ (${N.h[1][2]})</th><th>ŷ</th><th>XOR</th></tr></thead><tbody>${X4.map((x,i)=>{const q=run(N,x);return`<tr><td>${x.join(', ')}</td><td>${rs(q.h[0])}</td><td>${rs(q.h[1])}</td><td><b>${rs(q.y)}</b></td><td>${GT.XOR[i]}</td></tr>`}).join('')}</tbody>`}
+btns('nets',NT.map(n=>n.n),i=>{ni=i;net()});btns('ins',X4.map(x=>`(${x.join(', ')})`),i=>{xi=i;net()});
+const strip=()=>plane($('strip'),GT.XOR,{poly:[[[-.5,1],[1,-.5],[1.5,-.5],[1.5,0],[0,1.5],[-.5,1.5]]],line:[[[-.5,1],[1,-.5]],[[0,1.5],[1.5,0]]]});
+
+/* ---------- parameters ---------- */
+const pwork=L=>{const p=L.slice(1).map((n,i)=>[L[i],n,L[i]*n+n]);return eq([...p.map(([a,n,t],i)=>`${i===p.length-1?'Output layer':'Hidden layer'+(p.length>2?' '+(i+1):'')}: ${a} × ${n} weights + ${n} bias${n>1?'es':''} = <b>${t}</b>`),hl(`Total = ${p.length>1?p.map(q=>q[2]).join(' + ')+' = ':''}${sum(p.map(q=>q[2]))}`)])};
+const PP=['2, 3','2, 4, 3','3, 3, 2','2, 2, 1'];function par(){const L=$('ps').value.split(/[^\d]+/).filter(Boolean).map(Number);$('pout').innerHTML=L.length>1&&L.length<9&&L.every(n=>n>0)?pwork(L)+(L.length>3?`<p>It has ${L.length-2} hidden layers, so it is a deep neural network.</p>`:''):'<p>Enter 2 to 8 layer sizes, input layer first.</p>';press('pp',i=>PP[i]===$('ps').value)}
+btns('pp',['Perceptron, slide 20','MLP, page 19','MLP, page 18','XOR network'],i=>{$('ps').value=PP[i];par()});$('ps').oninput=par;
+
+/* ---------- gradient descent ---------- */
+let gp=[-1];function hill(){const svg=$('hill'),W=svg.clientWidth||460,H=230,X=v=>24+(v+2.6)*(W-48)/11.2,Y=v=>H-30-Math.min(v,40)*(H-50)/32,L=w=>(w-3)**2,eta=+$('eta').value;$('ev').textContent=eta.toFixed(2);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';const c=[...Array(81)].map((_,i)=>-2.6+i*.14),w=gp[gp.length-1];
+ let s=`<path d="M16 ${H-30}H${W-10}" stroke="var(--soft)" stroke-width="1.5"/><path d="M${c.map(v=>X(v)+' '+Y(L(v))).join('L')}" fill="none" stroke="var(--ln)" stroke-width="4"/>`;for(const v of[-1,1,3,5,7])s+=`<text x="${X(v)}" y="${H-11}" text-anchor="middle" font-size="13.5" fill="var(--soft)">${fx(v)}</text>`;
+ const vis=gp.filter(v=>v>-2.7&&v<8.7);s+=`<path d="M${vis.map(v=>X(v)+' '+Y(L(v))).join('L')}" fill="none" stroke="var(--up)" stroke-width="1.8" stroke-dasharray="4 4"/>`;vis.forEach((v,i)=>s+=`<circle cx="${X(v)}" cy="${Y(L(v))}" r="${v===w?10:5}" fill="${v===w?'#ffc800':'var(--up)'}" stroke="var(--ink)" stroke-width="${v===w?2:0}"/>`);svg.innerHTML=s;
+ const g=2*(w-3),n=w-eta*g;$('gsay').innerHTML=eq([`w = <b>${fx(w,3)}</b>, loss = (${fx(w,3)} − 3)² = <b>${fx(L(w),3)}</b>`,`Slope = 2(w − 3) = <b>${fx(g,3)}</b>`,`Next w = ${fx(w,3)} − ${fx(eta)} × ${pr(Math.round(g*1e3)/1e3)} = <b>${fx(n,3)}</b>`])+(L(w)<.0005?'<p><b>Reached the minimum at w = 3.</b></p>':Math.abs(w-3)>4.01?'<p><b>Diverging.</b> The learning rate is too large.</p>':'')}
+$('eta').oninput=hill;$('gs').onclick=()=>{const w=gp[gp.length-1];if(Math.abs(w)<1e4)gp.push(w-$('eta').value*2*(w-3));hill()};$('gr').onclick=()=>{gp=[-1];hill()};
+
+/* ---------- backpropagation ---------- */
+const bpc=([x,w1,b1,w5,b2,y,eta])=>{const z1=w1*x+b1,o1=sg(z1),z2=w5*o1+b2,o2=sg(z2),e=-(y-o2),s2=o2*(1-o2),s1=o1*(1-o1),g5=e*s2*o1,g1=e*s2*w5*s1*x;return{z1,o1,z2,o2,e,s2,s1,g5,g1,n5:w5-eta*g5,n1:w1-eta*g1}};
+const f4=v=>fx(v,4),p4=v=>v<0?`(${f4(v)})`:f4(v),bpw=a=>{const[x,w1,b1,w5,b2,y,eta]=a,q=bpc(a);return`<div class="two"><div><p><b>Forward</b></p>${eq([`z₁ = ${pr(w1)}×${pr(x)}${plus(b1)} = ${f4(q.z1)}`,`O₁ = σ(${f4(q.z1)}) = <b>${f4(q.o1)}</b>`,`z₂ = ${pr(w5)}×${f4(q.o1)}${plus(b2)} = ${f4(q.z2)}`,`O₂ = ŷ = σ(${f4(q.z2)}) = <b>${f4(q.o2)}</b>`,`L = ½(${fx(y)} − ${f4(q.o2)})² = <b>${f4(.5*(y-q.o2)**2)}</b>`])}</div><div><p><b>Backward</b></p>${eq([`∂L/∂O₂ = −(y − ŷ) = ${f4(q.e)}`,`Slope at the output: O₂(1 − O₂) = ${f4(q.s2)}`,`∂L/∂W₅ = ${p4(q.e)} × ${f4(q.s2)} × O₁ = <b>${f4(q.g5)}</b>`,`Slope at HL₁: O₁(1 − O₁) = ${f4(q.s1)}`,`∂L/∂W₁ = ${p4(q.e)} × ${f4(q.s2)} × W₅ × ${f4(q.s1)} × x = <b>${f4(q.g1)}</b>`])}</div></div>${eq([hl(`W₅ new = ${fx(w5)} − ${fx(eta)} × ${p4(q.g5)} = ${f4(q.n5)}`),hl(`W₁ new = ${fx(w1)} − ${fx(eta)} × ${p4(q.g1)} = ${f4(q.n1)}`)])}`};
+function bp(){const v=[0,1,2,3,4,5,6].map(i=>one($('b'+i).value));$('bout').innerHTML=v.some(isNaN)?'<p>Fill in all the boxes.</p>':bpw(v)+`<p>Notice that ∂L/∂W₁ is ${Math.abs(bpc(v).g1)<Math.abs(bpc(v).g5)?'smaller than ∂L/∂W₅. It has one more slope in its product. This is where vanishing gradients begin.':'found by reusing the numbers already calculated for ∂L/∂W₅. That reuse is why we go backwards.'}</p>`}
+for(let i=0;i<7;i++)$('b'+i).oninput=bp;
+
+/* ---------- activations ---------- */
+const AF=[['Step',step,()=>0,0,1],['Sigmoid',sg,z=>sg(z)*(1-sg(z)),0,1],['Tanh',Math.tanh,z=>1-Math.tanh(z)**2,-1,1],['ReLU',z=>Math.max(0,z),z=>z>0?1:0,0,6]];
+function curves(){const z=+$('za').value,svg=$('curves'),W=svg.clientWidth||900,n=W<620?2:4,g=14,w=(W-g*(n-1))/n,h=190,H=(h+g)*4/n-g;$('zv').textContent=fx(z,1);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ svg.innerHTML=AF.map(([nm,f,d,lo,hi],i)=>{const ox=(i%n)*(w+g),oy=Math.floor(i/n)*(h+g),X=v=>ox+14+(v+6)*(w-28)/12,Y=v=>oy+118-(v-lo)*74/(hi-lo),pts=[];for(let v=-6;v<=6.001;v+=.1)pts.push(X(v)+' '+Y(f(v)));const zero=nm==='ReLU'?z===0:0;return`<rect x="${ox}" y="${oy}" width="${w}" height="${h}" rx="8" fill="var(--bg)"/><text x="${ox+14}" y="${oy+25}" font-size="16" font-weight="700" fill="var(--ink)">${nm}</text><path d="M${X(-6)} ${Y(0)}H${X(6)}M${X(0)} ${oy+36}V${oy+124}" stroke="var(--rule)" stroke-width="1.5"/><path d="M${pts.join('L')}" fill="none" stroke="var(--ln)" stroke-width="3.5" stroke-linejoin="round"/><circle cx="${X(z)}" cy="${Y(f(z))}" r="7.5" fill="#ffc800" stroke="var(--ink)" stroke-width="2"/><text x="${ox+14}" y="${oy+150}" font-size="15" fill="var(--ink)">output ${fx(f(z),3)}</text><text x="${ox+14}" y="${oy+172}" font-size="15" fill="var(--soft)">slope ${zero?'undefined':fx(d(z),3)}</text>`}).join('')}
+$('za').oninput=curves;$('van').innerHTML=[1,2,3,5,10].map(n=>{const v=.25**n;return`<div class="bar"><span>${n} layer${n>1?'s':''}</span><i style="width:${v*400}%"></i><span>${v>=.001?fx(v,4):v.toFixed(n>5?7:5)}</span></div>`}).join('');
+
+/* ---------- practice ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)],t1=(a,b)=>R(a*10,b*10)/10;
+const GEN={
+'Neuron output':()=>{const x=[R(0,4),R(0,4)],w=[t1(-1,1),t1(-1,1)],b=pick([-2,-1.5,-1,-.5,.5,1]),z=dotb(w,x,b);return{q:`<p>x = <b>[${x.join(', ')}]</b>, w = <b>[${w.map(v=>fx(v)).join(', ')}]</b>, b = <b>${fx(b)}</b>. Find z and ŷ with the Heaviside step.</p>`,a:[['z',z],['ŷ',step(z)]],w:nwork(x,w,b)}},
+'One update':()=>{let x,w,b,y,z;do{x=[R(0,3),R(0,3)];w=[t1(-.5,.5),t1(-.5,.5)];b=t1(-.5,.5);y=R(0,1);z=dotb(w,x,b)}while(step(z)===y||(!x[0]&&!x[1]));const e=y-step(z),n=w.map((v,k)=>r9(v+.1*e*x[k])),nb=r9(b+.1*e);return{q:`<p>x = <b>(${x.join(', ')})</b>, target y = <b>${y}</b>, w = <b>(${w.map(v=>fx(v)).join(', ')})</b>, b = <b>${fx(b)}</b>, η = <b>0.1</b>. Do one perceptron update.</p>`,a:[['e',e],['new w₁',n[0]],['new w₂',n[1]],['new b',nb]],w:rowWork({x,y,z,p:step(z),e,w0:w,b0:b,w:n,b:nb},.1)}},
+'One epoch':()=>{const g=R(0,2),w=[t1(-.3,.3),t1(-.3,.3)],b=t1(-.2,.2),t=train(GT[GN[g]],w,b,.1,1),l=t.rows[3];if(!t.rows.some(r=>r.e))return GEN['One epoch']();return{q:`<p>Train <b>${GN[g]}</b> for one epoch, rows in the order (0, 0), (0, 1), (1, 0), (1, 1). Start: w = <b>(${w.map(v=>fx(v)).join(', ')})</b>, b = <b>${fx(b)}</b>, η = <b>0.1</b>. Give the weights at the end.</p>`,a:[['w₁',l.w[0]],['w₂',l.w[1]],['b',l.b]],w:`<div class="scroll"><table class="tr">${tabRows(t.rows)}</table></div>`}},
+'Two-layer forward pass':()=>{const v=()=>pick([-1,-.5,.5,1,2]),bb=()=>pick([-1.5,-.5,.5,1.5]),N={h:[[[v(),v()],bb(),'h₁'],[[v(),v()],bb(),'h₂']],o:[[v(),v()],bb(),''],f:step},x=pick(X4),q=run(N,x),d=(a,b)=>`[${a.map(k=>fx(k)).join(', ')}], b = ${fx(b)}`;return{q:`<p>Input <b>(${x.join(', ')})</b>, step activation everywhere.<br>h₁: w = ${d(N.h[0][0],N.h[0][1])}<br>h₂: w = ${d(N.h[1][0],N.h[1][1])}<br>Output: w = ${d(N.o[0],N.o[1])}</p>`,a:[['h₁',q.h[0]],['h₂',q.h[1]],['ŷ',q.y]],w:eq([...N.h.map((h,j)=>`h${'₁₂'[j]} = step(${zline(h[0],x,h[1])}) = step(${fx(q.zh[j])}) = <b>${q.h[j]}</b>`),hl(`ŷ = step(${zline(N.o[0],q.h,N.o[1])}) = step(${fx(q.zo)}) = ${q.y}`)])}},
+'Count parameters':()=>{const L=[R(2,8),R(2,9),...(R(0,1)?[R(2,6)]:[]),R(1,4)];return{q:`<p>A fully connected network has layer sizes <b>${L.join(', ')}</b>, input layer first. How many weights and biases does it have in total?</p>`,a:[['Parameters',sum(L.slice(1).map((n,i)=>L[i]*n+n))]],w:pwork(L)}},
+'Gradient step':()=>{const m=R(1,6),w=pick([-2,-1,0,2,4,7,8]),eta=pick([.1,.2,.05]);if(w===m)return GEN['Gradient step']();const g=2*(w-m);return{q:`<p>L = (w − ${m})², current w = <b>${fx(w)}</b>, η = <b>${eta}</b>. Do one gradient descent step.</p>`,a:[['∂L/∂w',g],['new w',r9(w-eta*g)]],w:eq([`∂L/∂w = 2(w − ${m}) = 2(${fx(w)} − ${m}) = <b>${fx(g)}</b>`,hl(`w_new = ${fx(w)} − ${eta} × ${pr(g)} = ${fx(w-eta*g)}`),`The slope is ${g<0?'negative, so the weight increases':'positive, so the weight decreases'}.`])}},
+'Backpropagation':()=>{const a=[pick([1,2,.5]),t1(.1,1),0,t1(.2,1.5),0,R(0,1),.5],q=bpc(a);return{q:`<p>One input, one hidden neuron, one output, all sigmoid, L = ½(y − ŷ)². x = <b>${a[0]}</b>, W₁ = <b>${a[1]}</b>, W₅ = <b>${a[3]}</b>, both biases 0, target y = <b>${a[5]}</b>, η = <b>0.5</b>. Give 3 decimal places. You need a calculator.</p>`,a:[['ŷ',q.o2],['∂L/∂W₅',q.g5],['new W₅',q.n5]],tol:.0016,w:bpw(a)}}};
+let kind='One update',cur;function gen(){cur=GEN[kind]();$('ptype').innerHTML=Object.keys(GEN).map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('');$('pq').innerHTML=cur.q;$('pf').innerHTML=cur.a.map((a,i)=>`<label>${a[0]}<input type="text" id="pa${i}" autocomplete="off"></label>`).join('');$('pw').innerHTML=cur.w;$('pfb').textContent='';$('pd').open=false}
+$('ptype').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;gen()}};$('pnew').onclick=gen;
+$('pchk').onclick=()=>{const r=cur.a.map((a,i)=>[a[0],one($('pa'+i).value),a[1]]);if(r.every(x=>isNaN(x[1]))){$('pfb').textContent='Type your answer first.';return}const bad=r.filter(x=>!(Math.abs(x[1]-x[2])<(cur.tol||.0051)));$('pfb').innerHTML=bad.length?`<b>Check ${bad.map(b=>b[0]).join(' and ')} again.</b>${bad.length<r.length?' The rest is right.':''}`:'<b>All correct.</b> Try a new question.'};
+$('pf').onkeydown=e=>{if(e.key==='Enter')$('pchk').click()};
+
+/* ---------- quiz ---------- */
+const Q=[
+['w = [1, −0.5], b = 0.5, x = [0, 3]. What does the perceptron output?',['1, because x₂ is large','−1, because z is −1','0, because z = −1','1, because the bias is positive'],2,'z = 0 − 1.5 + 0.5 = −1. The Heaviside step gives 0 for a negative z.'],
+['z is exactly 0. What does the Heaviside step give in this course?',['1','0','0.5','It is undefined'],0,'heaviside(z) = 1 if z ≥ 0.'],
+['ŷ = 0 but y = 1. What happens to the active weights?',['They go down','They become 0','Nothing','They go up'],3,'e = +1, so η × e × xᵢ is added and z rises next time.'],
+['An input xᵢ is 0. How does its weight change after a mistake?',['It goes up by η','It does not change','It goes down by η','It is reset to 0'],1,'The update is η × e × 0 = 0.'],
+['When does perceptron training surely stop with zero mistakes?',['Always','If η is below 0.1','If the classes are linearly separable','If the weights start at 0'],2,'This is the perceptron convergence theorem.'],
+['Which gate cannot be learned by one perceptron?',['XOR','AND','OR','NAND'],0,'The others are linearly separable.'],
+['XOR is built from which gates?',['AND of (AND, OR)','OR of (AND, NAND)','NAND of (OR, OR)','AND of (OR, NAND)'],3,'It is on when at least one input is on (OR) and not both are on (NAND).'],
+['A network has two hidden layers. What is it called?',['A single-layer perceptron','A deep neural network','A linear classifier','A threshold logic unit'],1,'Two or more hidden layers make a DNN.'],
+['How many parameters does a 3, 3, 2 network have?',['15','8','20','18'],2,'(3×3 + 3) + (3×2 + 2) = 12 + 8 = 20.'],
+['The slope ∂L/∂W is negative. What does gradient descent do to W?',['Increases it','Decreases it','Leaves it the same','Sets it to 0'],0,'Subtracting a negative number increases W.'],
+['Why can the step function not be used with backpropagation?',['It is too slow to compute','It gives values above 1','It needs three classes','Its slope is 0, so no weight is updated'],3,'Gradient descent cannot move on a flat surface.'],
+['What happens if every activation is linear?',['Training always diverges','The network equals a single linear layer','The bias is not needed','It can still learn XOR'],1,'A combination of linear functions is linear.'],
+['W₁ reaches the loss through two paths. How do you combine them?',['Multiply along each path, then add','Add along each path, then multiply','Use only the shorter path','Take the average of the two'],0,'That is the chain rule for several paths.'],
+['Which activation reduces the vanishing gradient problem?',['Sigmoid','Step','ReLU','Linear'],2,'Its slope is 1 for positive inputs, so products do not shrink there.']];
+const card=(q,i)=>`<div class="q" data-q="${i}"><p>${q[0]}</p>${q[1].map((o,j)=>`<button data-o="${j}">${o}</button>`).join('')}<div aria-live="polite"></div></div>`;
+$('q1').innerHTML=Q.slice(0,7).map(card).join('');$('q2').innerHTML=Q.slice(7).map((q,i)=>card(q,i+7)).join('');let done=0,right=0;
+$('test').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const c=b.closest('.q'),q=Q[c.dataset.q],o=+b.dataset.o;done++;if(o===q[2])right++;c.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.className='ok';else if(j===o)x.className='no'});c.lastElementChild.innerHTML=`<b>${o===q[2]?'Correct.':'Not this one.'}</b> ${q[3]}`;$('score').textContent=`${right} right, ${done} of 14 answered`});
+
+const tb=a=>a.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('');
+$('fs').innerHTML=tb([['Weighted sum','z = w₁x₁ + … + wₙxₙ + b'],['Heaviside step','1 if z ≥ 0, else 0'],['Boundary','w·x + b = 0, a straight line'],['Error','e = y − ŷ (target − prediction)'],['Weight update','w + η e x'],['Bias update','b + η e'],['XOR','AND(OR, NAND)'],['Parameters','inputs × neurons + neurons, per layer'],['Gradient descent','W − η × ∂L/∂W'],['Chain rule','multiply along a path, add the paths'],['Sigmoid','1 / (1 + e⁻ᶻ), slope σ(1 − σ)'],['ReLU','max(0, z)']]);
+$('ws').innerHTML=tb([['how strong a wire is','weight'],['shifts the line','bias'],['one pass over the data','epoch'],['size of the step','learning rate η'],['can be split by a line','linearly separable'],['middle layers','hidden layers'],['all connected','fully connected, dense'],['going forward','forward propagation'],['sending the error back','backpropagation'],['how wrong it is','loss (cost) function'],['what reduces the loss','optimiser'],['gradients become tiny','vanishing gradient']]);
+
+const draw=()=>{neuron();if(T)tshow();strip();net();hill();curves()};
+setN(0);tr();par();bp();gen();draw();let lw=$('neu').clientWidth;const ro=new ResizeObserver(()=>{const w=$('neu').clientWidth;if(w&&Math.abs(w-lw)>1){lw=w;draw()}});ro.observe($('neu'));
+}
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

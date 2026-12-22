@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-Means clustering | ML exam prep</title>
+<meta name="description" content="Move tea stalls along a street to see K-Means work. Covers centroids, inertia, the elbow method, silhouette scores and solved examples.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="K-Means clustering | ML exam prep">
+<meta property="og:description" content="Move tea stalls along a street to see K-Means work. Covers centroids, inertia, the elbow method, silhouette scores and solved examples.">
+<meta property="og:url" content="https://sultanshahdev.github.io/ml-exam-prep/k-means.html">
+<meta property="og:image" content="https://sultanshahdev.github.io/ml-exam-prep/assets/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five coloured panels, one for each lesson">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.className='js';try{const t=JSON.parse(localStorage.getItem('mlprep-theme'));if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;600;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:#fff;--ink:#2a1430;--soft:#66536b;--panel:#f9f2f7;--rule:#dccfdc;
+--gold:#fbb91c;--gink:#2a1430;--btn:#4a1d55;--btni:#fff;--hi:#ffedbd;--link:#8a1556;--bad:#b3261e;
+--c1:#c2185b;--c2:#00746b;--c3:#3949ab;--c0:#8d8391;--way0:#ff8fb8;--way1:#5fe0d2;--way2:#aab6ff;--auto1:#6ec6d9;--auto2:#ffe3c2;--auto3:#fff6d8;--auto4:#e9b9a6;--auto5:#5b5160;--auto6:#d8cbd6;--auto7:#2a1430;--auto8:#ffe9d2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a101f;--ink:#f5ecf6;--soft:#bfadc3;--panel:#24172a;--rule:#45334c;--gold:#3a1f45;--gink:#fbeffa;--btn:#fbb91c;--btni:#2a1430;--hi:#51380c;--link:#ff9cc6;--bad:#ff8a7d;--c1:#ff8dba;--c2:#3ccab9;--c3:#94a3ff;--c0:#786c7d;--way0:#ff6ba3;--way1:#3ccab9;--way2:#94a3ff;--auto1:#1c1236;--auto2:#5a2a5c;--auto3:#ffe9a8;--auto4:#3d2150;--auto5:#120a17;--auto6:#4b3a54;--auto7:#fff;--auto8:#2a1640}}
+:root[data-theme=dark]{--bg:#1a101f;--ink:#f5ecf6;--soft:#bfadc3;--panel:#24172a;--rule:#45334c;--gold:#3a1f45;--gink:#fbeffa;--btn:#fbb91c;--btni:#2a1430;--hi:#51380c;--link:#ff9cc6;--bad:#ff8a7d;--c1:#ff8dba;--c2:#3ccab9;--c3:#94a3ff;--c0:#786c7d;--way0:#ff6ba3;--way1:#3ccab9;--way2:#94a3ff;--auto1:#1c1236;--auto2:#5a2a5c;--auto3:#ffe9a8;--auto4:#3d2150;--auto5:#120a17;--auto6:#4b3a54;--auto7:#fff;--auto8:#2a1640}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 Mukta,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,4.5vw,62px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:auto}.gold{background:var(--gold);color:var(--gink)}.tint{background:var(--panel)}
+.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:36px}
+h1,h2,h3{font-family:"Baloo 2",Arial,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(33px,4.8vw,50px);font-weight:800}h2{font-size:clamp(28px,3.6vw,39px);font-weight:800;margin-bottom:.4em}h3{font-size:21.5px;font-weight:700;margin:1.6em 0 .35em;line-height:1.25}
+p{margin:.6em 0;max-width:68ch}ul,ol{padding-inline-start:1.25em;max-width:68ch;margin:.6em 0}li{margin:.35em 0}a{color:var(--link)}.note{font-size:15px;color:var(--soft)}svg{display:block;width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.5vw,46px);align-items:start}.two h3:first-child{margin-top:.2em}table+.two,.calc+.two,.scroll+.two{margin-top:28px}
+.hero .two{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:2px solid var(--rule)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.scroll,pre{overflow-x:auto}nav .scroll{display:flex;max-width:1180px;margin:auto}
+nav a{flex:none;padding:12px 11px;font-weight:600;font-size:15.5px;text-decoration:none;color:var(--ink)}nav a:first-child{padding-inline-start:0}nav a:hover{color:var(--link);text-decoration:underline}
+button,input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:9px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);padding:5px 14px}
+button{font-weight:600;cursor:pointer}button:hover{border-color:var(--link)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],.go{background:var(--btn);border-color:var(--btn);color:var(--btni)}.gold button:not(.go):not([aria-pressed=true]){background:transparent;border-color:currentColor;color:inherit}
+:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-block:12px}
+.say{min-height:8.6em;margin-top:10px}.say p{margin:.35em 0}.say h3{margin:0 0 .2em}
+.exam{background:var(--hi);padding:11px 16px;border-radius:9px;max-width:74ch;margin-block:12px}.exam b:first-child{display:block;font-size:15px}
+.eq{margin:8px 0;font-variant-numeric:tabular-nums;line-height:1.75}.eq strong{background:var(--hi);padding:2px 7px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.calc{border:2px solid var(--rule);border-radius:12px;padding:14px 18px;background:var(--bg);margin-block:16px}.calc h3{margin-top:.1em}
+.f{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-block:8px}.f label{font-size:15px;font-weight:600}.f input{display:block;width:112px;font-weight:400}.f .w{flex:1 1 300px}.f .w input{width:100%}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:700;border-bottom:2px solid var(--ink)}.gold td{border-color:color-mix(in srgb,currentColor 35%,transparent)}
+.it{max-width:560px}.it td.m{font-weight:700}.it td.s{background:var(--hi)}.k0{color:var(--c1);font-weight:700}.k1{color:var(--c2);font-weight:700}.k2{color:var(--c3);font-weight:700}.k3{font-weight:700}
+.iter{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:12px clamp(20px,3.5vw,46px);padding-block:18px;border-top:2px solid var(--rule)}.iter h3{grid-column:1/-1;margin:0}
+details{border-top:2px solid var(--rule)}details:last-of-type{border-bottom:2px solid var(--rule)}summary{cursor:pointer;font-weight:700;padding:12px 4px;min-height:44px}details>div{padding:0 4px 14px}details .iter{border:0;padding-block:0 8px}
+pre{background:#24132a;color:#f5ecf6;padding:16px;border-radius:9px;font:400 14px/1.6 "Source Code Pro",monospace;margin:0}pre i{color:#d3b3da;font-style:normal}code{font-family:"Source Code Pro",monospace;font-size:.9em;overflow-wrap:anywhere}
+.bar{display:grid;grid-template-columns:4.4em minmax(0,1fr) 3.6em;gap:10px;align-items:center;margin:6px 0;font-variant-numeric:tabular-nums}.bar i{display:block;height:20px;border-radius:4px;background:var(--c3);min-width:3px}.bar.on i{background:var(--c1)}.bar.on{font-weight:700}
+.warn{border:2px solid var(--bad);border-radius:12px;padding:8px 18px 12px;margin-block:20px}
+.mini{max-width:330px}.mini td{text-align:center;font-weight:700;color:#fff;background:#00655d;border:3px solid var(--bg);border-radius:8px;padding:12px 4px}.mini td.x{background:#a81e4f}.mini th{border:0;text-align:center;font-weight:600;font-size:15px}
+.q{padding-block:16px;border-top:2px solid var(--rule)}.q p{font-weight:700;margin-top:0}.q button{display:block;width:100%;text-align:start;font-weight:400;margin:7px 0;line-height:1.35;padding-block:9px}
+.q button.ok{background:var(--btn);border-color:var(--btn);color:var(--btni);font-weight:700}.q button.no{border-color:var(--bad);text-decoration:line-through}.q button:disabled{opacity:1}
+text{font-family:Mukta,Arial,sans-serif}.hit{cursor:ew-resize;touch-action:none}
+@media(max-width:860px){.two,.hero .two,.iter{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:15.5px}th,td{padding:6px 5px}.calc{padding:12px 13px}.f input{width:92px}
+.stack thead{display:none}.stack tr{display:block;padding-block:9px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:1px 0}.stack td:first-child{font-weight:700}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body data-lesson="kmeans">
+<a class="skip" href="#main">Skip to the lesson</a>
+<header class="sb"><div class="sb-in">
+ <a class="sb-home" href="index.html"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="#0b57a4" d="M0 0h6v30H0z"/><path fill="#1c8294" d="M6 0h6v30H6z"/><path fill="#fbb91c" d="M12 0h6v30h-6z"/><path fill="#5b45e0" d="M18 0h6v30h-6z"/><path fill="#ff8a75" d="M24 0h6v30h-6z"/></svg>ML exam prep</a>
+ <button type="button" class="sb-btn sb-menu" aria-expanded="false" aria-controls="site-lessons">Lessons</button>
+ <div class="sb-links" id="site-lessons" role="navigation" aria-label="Lessons"><a href="svm.html">SVM</a><a href="model-evaluation.html">Evaluation</a><a href="k-means.html" aria-current="page">K-Means</a><a href="neural-networks.html">Neural networks</a><a href="ensembles.html">Ensembles</a></div>
+ <button type="button" class="sb-btn sb-theme">Dark mode</button>
+</div></header>
+
+<main id="main" tabindex="-1">
+<header class="band gold hero"><div class="in two">
+ <div><h1>Pick the nearest stall, move the stall, repeat</h1>
+  <p>Nine houses stand on a street, at the numbers from your solved example 1. Each house buys tea from the nearest stall. Each stall then moves to the average position of its customers. That is K-Means.</p>
+  <div class="row" id="pre"></div>
+  <div class="say" id="say" aria-live="polite"></div>
+  <div class="row"><button class="go" id="nx">Next step</button><button id="bk">Back</button><button id="rs">Restart</button></div></div>
+ <div><svg id="st" role="group" aria-label="A street with nine houses at their number positions and tea stalls below. Houses take the colour of their nearest stall."></svg>
+ <p style="margin-bottom:0">Drag a stall to choose your own starting point.</p></div>
+</div></header>
+
+<nav class="band" style="padding-block:0" aria-label="Sections"><div class="scroll">
+<a href="#ideas">Ideas</a><a href="#ex1">Example 1</a><a href="#ex2">Example 2</a><a href="#sil">Silhouette</a><a href="#k">Choosing K</a><a href="#lim">Limits</a><a href="#code">Code</a><a href="#cm">Confusion matrix</a><a href="#solve">Solver</a><a href="#prac">Practice</a><a href="#test">Quiz</a><a href="#sheet">Revision sheet</a></div></nav>
+
+<section class="band" id="ideas"><div class="in">
+ <h2>Finding groups when nobody gave you labels</h2>
+ <div class="two"><div><p>You manage a supermarket. You know how much each customer spends and how often they visit, but nobody has told you which customers belong together. A decision tree cannot help, because it needs labelled examples to learn from.</p><p>K-Means works on the data alone. It puts points that are close together in the same group.</p>
+  <div class="exam"><b>Write this</b>K-Means is an unsupervised learning algorithm for clustering. It partitions unlabelled data into K clusters so that each point is close to the centroid of its own cluster.</div></div>
+ <table class="stack"><thead><tr><th><span class="vh">Item</span></th><th>Decision tree</th><th>K-Means</th></tr></thead><tbody><tr><td>Type</td><td>Supervised</td><td>Unsupervised</td></tr><tr><td>Data</td><td>Labelled (Pass / Fail)</td><td>No labels</td></tr><tr><td>Goal</td><td>Predict the class label</td><td>Find hidden groups</td></tr><tr><td>Example</td><td>Is this email spam?</td><td>Which shoppers are alike?</td></tr></tbody></table></div>
+ <div class="two" style="margin-top:26px"><div><h3>Four words</h3><table><tbody><tr><td><b>K</b></td><td>Number of clusters. We choose it. (How many stalls)</td></tr><tr><td><b>Centroid, M</b></td><td>The mean of the points in a cluster. (A stall)</td></tr><tr><td><b>Cluster, C</b></td><td>The points nearest to the same centroid. (A stall's customers)</td></tr><tr><td><b>Distance, d</b></td><td>How far a point is from a centroid. (The walk)</td></tr></tbody></table>
+  <h3>Distance</h3><p class="eq">One feature: <strong>d = |x − m|</strong><br>Two features: <strong>d = √(Δx² + Δy²)</strong>, the Euclidean distance<br>(182, 72) to (170, 56) = √(12² + 16²) = √400 = <b>20</b></p></div>
+ <div><h3>The algorithm</h3><ol><li><b>Choose K,</b> the number of clusters.</li><li><b>Pick K starting centroids,</b> usually random data points.</li><li><b>Assign</b> each point to its nearest centroid.</li><li><b>Update</b> each centroid to the mean of its points.</li><li><b>Repeat</b> steps 3 and 4 until no point changes cluster.</li></ol>
+  <div class="exam"><b>Write this</b>The algorithm converges when no point changes cluster, so the centroids no longer move. It always converges, but not always to the best clustering.</div></div></div>
+ <p><b>Where it is used:</b> customer segmentation, image compression (millions of colours replaced by K colours), document grouping, and anomaly detection (points far from every centroid look odd).</p>
+</div></section>
+
+<section class="band tint" id="ex1"><div class="in">
+ <h2>Example 1: nine numbers, two clusters</h2>
+ <p>Data: 2, 4, 10, 12, 3, 20, 30, 11, 25. K = 2, M1 = 4, M2 = 11. Draw this table in the exam for every iteration. The smaller distance is bold, and a shaded cell means the point switched cluster.</p>
+ <div id="w1"></div>
+ <h3>Inertia of the final clusters</h3>
+ <p class="eq">C1 (M1 = 7): 25 + 16 + 9 + 9 + 16 + 25 = 100<br>C2 (M2 = 25): 25 + 0 + 25 = 50<br><strong>Inertia = 100 + 50 = 150</strong></p>
+ <div class="exam"><b>Write this</b>Inertia is the sum of squared distances from every point to its own centroid. K-Means tries to minimise it.</div>
+ <details><summary>Why does the centroid move to the mean, and not somewhere else?</summary><div><p>The mean is the position with the smallest total squared distance to a group of points. So the update step lowers the inertia or leaves it the same. The assign step does too, because each point moves only to a closer centroid. Inertia can never rise, which is why the algorithm must stop.</p></div></details>
+ <details><summary>Three mistakes that cost marks here</summary><div><ul><li>Stopping after the centroids are calculated. You must do one more assign step to show that nothing changed.</li><li>Calculating the new centroid from the old cluster list. Use the clusters you just assigned.</li><li>Averaging the centroids with the points. The mean uses only the data points.</li></ul></div></details>
+</div></section>
+
+<section class="band" id="ex2"><div class="in">
+ <h2>Example 2: height and weight, try it first</h2>
+ <div class="two"><div><p>Six people: P1 (185, 72), P2 (170, 56), P3 (168, 60), P4 (179, 68), P5 (182, 72), P6 (188, 77). K = 2. Start with the first two points as centroids.</p><p>The method is the same. Only the distance formula changes, and you average each coordinate separately.</p><p class="eq">d(P3, M2) = √((168 − 170)² + (60 − 56)²) = √(4 + 16) = √20 = <b>4.47</b></p></div><svg id="map2" role="img" aria-label="The six people plotted by height and weight"></svg></div>
+ <div id="w2" style="margin-top:18px"></div>
+ <div class="warn"><h3 style="margin-top:.4em">Pages 40 to 42 of the main file have wrong distances</h3><p>In iteration 2 the centroid is (169, 58), but the M2 column was calculated with (168, 58). The lecture file has the right values. The clusters come out the same, but your distances must be these:</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Table of distances"><table><thead><tr><th>Point</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th><th>P6</th></tr></thead><tbody><tr><td>Page 40 says</td><td>22.02</td><td>2.83</td><td>2.00</td><td>14.87</td><td>19.80</td><td>27.59</td></tr><tr><td><b>Correct</b></td><td><b>21.26</b></td><td><b>2.24</b></td><td><b>2.24</b></td><td><b>14.14</b></td><td><b>19.10</b></td><td><b>26.87</b></td></tr></tbody></table></div></div>
+</div></section>
+
+<section class="band tint" id="sil"><div class="in">
+ <h2>Silhouette: is each point in the right group?</h2>
+ <div class="two"><div><p>You have clusters. Are they any good? Ask each house two questions: how far are my own group's houses, and how far is the next group?</p>
+  <ul><li><b>a</b> = average distance to the <b>other points in its own cluster</b></li><li><b>b</b> = average distance to the <b>points of the nearest other cluster</b></li></ul><p class="eq"><strong>s = (b − a) / max(a, b)</strong></p></div>
+ <div><table><tbody><tr><td><b>Near +1</b></td><td>Well placed: own cluster close, other cluster far</td></tr><tr><td><b>Near 0</b></td><td>On the border between two clusters</td></tr><tr><td><b>Near −1</b></td><td>Probably in the wrong cluster</td></tr></tbody></table>
+  <div class="exam"><b>Write this</b>The silhouette score compares cohesion (a) with separation (b). It ranges from −1 to +1, and a higher value means better-defined clusters.</div></div></div>
+ <h3>The practice question</h3>
+ <p>Points 1, 3, 5, 7, 11, 13, 15 with K = 2, c₁ = 1, c₂ = 11. Run K-Means first, then find s for points 1, 7 and 11.</p>
+ <details><summary>Part 1. K-Means to convergence</summary><div id="w3"></div></details>
+ <details><summary>Part 2. Silhouette of points 1, 7 and 11</summary><div id="w4"></div></details>
+ <details><summary>Part 3. Which point is less well placed, 1 or 7?</summary><div><p>Point 7. Both points have a = 4, but the other cluster is only 6 away from point 7 and 12 away from point 1. So 7 is near the border, which is also why it switched cluster in iteration 2.</p></div></details>
+ <h3>Mistakes your teacher warns about in the notes</h3>
+ <ul><li>Calculating silhouette on the clusters from iteration 1. Use the converged clusters only.</li><li>Including the point itself (distance 0) in a. Divide by the number of <b>other</b> points.</li><li>Using the distance to the other centroid for b. Use the average distance to its <b>points</b>.</li></ul>
+ <p class="note">The lecture also works out x = 10 in example 1: a = (8 + 7 + 6 + 1 + 2) / 5 = 4.8, b = (10 + 15 + 20) / 3 = 15, s = 10.2 / 15 = 0.68.</p>
+</div></section>
+
+<section class="band" id="k"><div class="in">
+ <h2>Choosing K: elbow and silhouette</h2>
+ <p>More stalls always means shorter walks, so inertia falls every time K rises. With one stall per house it is 0, and that is useless. So the lowest inertia is not the answer.</p>
+ <div class="row" id="ks"></div>
+ <div class="two"><div><h3>Elbow method</h3><svg id="elb" role="img" aria-label="Inertia against K"></svg><p>Plot inertia against K. Choose the K where the curve bends, because more clusters after it bring little improvement.</p></div>
+ <div><h3>Silhouette method</h3><div id="sbar"></div><p>Calculate the average silhouette score for each K. The highest one wins.</p></div></div>
+ <div id="ksay"></div>
+ <div class="exam"><b>Write this</b>In the elbow method we plot inertia against K and choose the point where the rate of decrease drops sharply. In the silhouette method we choose the K with the highest average silhouette score.</div>
+ <p class="note">On the lecture's own data (pages 21 and 23), the scores for K = 2 to 8 are 0.56, 0.72, 0.75, 0.66, 0.54, 0.45, 0.33. K = 4 wins and matches the elbow. Page 19 of the main file calls inertia the "total distance". It is the total of <b>squared</b> distances.</p>
+</div></section>
+
+<section class="band tint" id="lim"><div class="in">
+ <h2>Five limits, shown with numbers</h2>
+ <div class="two"><div><h3>1. You must choose K yourself</h3><p>Try several values and compare them with the elbow and silhouette.</p>
+  <h3>2. Features must be scaled</h3><p>Shopper A spends Rs 5,000 in 2 visits. B spends Rs 5,200 in 12 visits. C spends Rs 7,000 in 3 visits. Who is more like A?</p>
+  <p class="eq">Raw: A to B = √(200² + 10²) = <b>200</b>, A to C = √(2000² + 1²) = <b>2,000</b></p><p>B looks closest, only because rupees are bigger numbers than visits. Scale both to 0–1 (spend from 2,000 to 10,000, visits from 1 to 13):</p><p class="eq">Scaled: A to B = <b>0.83</b>, A to C = <strong>0.26</strong></p><p>Now C is closest, which matches common sense.</p></div>
+ <div><h3>3. Starting points matter</h3><p>On the street at the top, choose K = 3. Starting at 2, 3, 4 gives inertia <b>54</b>. Starting at 2, 25, 30 stops at <b>112.5</b>, about double. The fix is to run several starts and keep the lowest inertia.</p>
+  <h3>4. It finds round clusters only</h3><p>Each point goes to the nearest centre, so long or ring-shaped groups are cut in pieces.</p>
+  <h3>5. Outliers drag the centroid</h3><p class="eq">{10, 11, 12} has mean <b>11</b>.<br>{10, 11, 12, 60} has mean 93 / 4 = <strong>23.25</strong></p><p>The centroid is now far from all three real members. Find and check outliers first.</p></div></div>
+ <div class="exam"><b>Write this</b>K-Means requires K in advance, is sensitive to initialisation, feature scale and outliers, and assumes compact, roughly spherical clusters.</div>
+</div></section>
+
+<section class="band" id="code"><div class="in">
+ <h2>The Python code, and what it prints</h2>
+ <div class="two"><pre tabindex="0" role="group" aria-label="Python code">from sklearn.cluster import KMeans
+import matplotlib.pyplot as plt
+import pandas as pd
+
+<i># marks of 10 students, no labels</i>
+df = pd.DataFrame({
+  "Math":    [90,88,30,25,70,60,32,95,72,28],
+  "English": [85,80,40,35,65,60,42,90,68,38]})
+
+<i># K = 3, same random start every run</i>
+model = KMeans(n_clusters=3, random_state=42)
+model.fit(df)                  <i># run the algorithm</i>
+df["Cluster"] = model.labels_  <i># cluster of each row</i>
+
+<i># colour each student by cluster</i>
+plt.scatter(df["Math"], df["English"],
+            c=df["Cluster"])
+plt.xlabel("Math Marks")
+plt.ylabel("English Marks")
+plt.show()
+
+print(model.cluster_centers_)  <i># the 3 centroids</i>
+print(model.inertia_)          <i># 244.83</i></pre>
+ <div><p>This is the result:</p><table><thead><tr><th>Cluster</th><th>Students (Math)</th><th>Centroid</th></tr></thead><tbody><tr><td>0</td><td>30, 25, 32, 28</td><td>(28.75, 38.75)</td></tr><tr><td>1</td><td>70, 60, 72</td><td>(67.33, 64.33)</td></tr><tr><td>2</td><td>90, 88, 95</td><td>(91, 85)</td></tr></tbody></table>
+  <ul><li><b>There is no y.</b> <code>fit(df)</code> gets features only, because the learning is unsupervised.</li><li><b>There is no train/test split</b> and no accuracy, because there are no true labels to compare with.</li><li><b>Cluster numbers have no meaning.</b> Cluster 2 is not "better" than cluster 0. Another run could swap the names.</li><li><b>inertia_</b> is the sum of squared distances, the value you plot for the elbow.</li><li><b>A trap:</b> if you run the cell again after adding <code>df["Cluster"]</code>, that column is used as a feature. Fit on <code>df[["Math", "English"]]</code> to be safe.</li></ul></div></div>
+</div></section>
+
+<section class="band tint" id="cm"><div class="in">
+ <h2>The confusion matrix pages, and why K-Means cannot use them</h2>
+ <div class="two"><div><p>Pages 1 to 7 and 43 to 48 of the main file repeat classification metrics. A confusion matrix compares predictions with <b>true labels</b>. K-Means has no true labels, so there is no TP or FP to count. Judge clusters by inertia and silhouette instead.</p>
+  <table class="mini"><tbody><tr><th>n = 165</th><th>Pred. NO</th><th>Pred. YES</th></tr><tr><th>Actual NO</th><td>TN 50</td><td class="x">FP 10</td></tr><tr><th>Actual YES</th><td class="x">FN 5</td><td>TP 100</td></tr></tbody></table></div>
+ <div><p class="eq">Accuracy = (100 + 50) / 165 = <b>0.91</b><br>Misclassification rate = (10 + 5) / 165 = <b>0.09</b><br>Precision = 100 / (100 + 10) = <b>0.909</b><br>Recall = 100 / (100 + 5) = <b>0.952</b><br><strong>F1 = 2 × 0.909 × 0.952 / (0.909 + 0.952) = 0.930</strong></p></div></div>
+ <div class="warn"><h3 style="margin-top:.4em">Careful with pages 6, 7, 47 and 48</h3><ul><li>They quote precision 0.788, recall 0.631 and F1 0.701. Those belong to a different example about ship passengers, not to this matrix. Use the values above for n = 165.</li><li>They call F1 the "weighted average" of precision and recall. The correct term is the <b>harmonic mean</b>.</li><li>They write TP/TP+FP. Always use brackets: TP / (TP + FP).</li></ul></div>
+ <p>The full treatment of these metrics is in the <a href="model-evaluation.html#met">Model evaluation lesson</a>.</p>
+</div></section>
+
+<section class="band" id="solve"><div class="in">
+ <h2>Solver: check any K-Means question</h2>
+ <p>Type numbers for one feature, or pairs in brackets for two features. Use 2 to 4 starting centroids.</p>
+ <div class="calc"><div class="row" id="sp"></div><div class="f"><label class="w">Data points<input type="text" id="sx" autocomplete="off"></label><label class="w">Starting centroids<input type="text" id="sm" autocomplete="off"></label></div></div>
+ <div id="sout" aria-live="polite"></div>
+</div></section>
+
+<section class="band tint" id="prac"><div class="in">
+ <h2>Practice until each step is automatic</h2>
+ <p>Solve on paper, then check. Every new question has new numbers. Two decimal places are enough, and fractions work too.</p>
+ <div class="row" id="ptype" role="group" aria-label="Question type"></div>
+ <div class="calc"><div id="pq"></div><div class="f" id="pf"></div><div class="row"><button class="go" id="pchk">Check</button><button id="pnew">New question</button></div><p id="pfb" aria-live="polite" style="min-height:1.6em"></p><details id="pd"><summary>Show the working</summary><div id="pw"></div></details></div>
+</div></section>
+
+<section class="band" id="test"><div class="in">
+ <h2>Quiz</h2><p><b id="score">0 of 12 answered</b></p><div class="two"><div id="q1"></div><div id="q2"></div></div>
+ <h3>Why, how and what-if questions</h3><p>Answer aloud first, then compare your wording.</p>
+ <details><summary>Why is K-Means called unsupervised?</summary><div><p>Because the training data has no predefined labels. The algorithm receives only the features and discovers the groups from the distances between points.</p></div></details>
+ <details><summary>Does K-Means always find the best clusters?</summary><div><p>No. It always converges, because inertia never increases and there is a limited number of ways to group the points. But it can stop at a local minimum that depends on the starting centroids. We run it several times and keep the result with the lowest inertia.</p></div></details>
+ <details><summary>What if K equals the number of points?</summary><div><p>Every point becomes its own centroid and inertia is 0. This looks perfect but tells us nothing, because no points have been grouped. That is why we do not choose K by the lowest inertia.</p></div></details>
+ <details><summary>In example 1, what happens to the point 10, and why?</summary><div><p>It starts in C2, because 11 is nearer than 4. After the first update the centroids are 3 and 18. Its distances are 7 and 8, so it switches to C1. The far points 20, 25 and 30 pulled M2 away from it.</p></div></details>
+ <details><summary>What if an extreme value, such as 200, is added to the data?</summary><div><p>The mean is sensitive to extreme values, so the outlier pulls a centroid towards itself, or takes a whole cluster alone and forces the other groups to merge. Outliers should be checked before clustering.</p></div></details>
+ <details><summary>Why must features be scaled first?</summary><div><p>K-Means uses Euclidean distance. A feature with large numbers, such as spending in rupees, dominates the sum and features such as visits are almost ignored. Scaling gives each feature a comparable influence.</p></div></details>
+ <details><summary>Why can we not report accuracy for K-Means?</summary><div><p>Accuracy compares predicted labels with true labels, and clustering data has no true labels. The cluster numbers are also arbitrary. We use inertia and the silhouette score, which need only the data and the clusters.</p></div></details>
+ <details><summary>Elbow and silhouette give different values of K. What do you do?</summary><div><p>Neither is a proof. The elbow is judged by eye and can be unclear. Prefer the K with the higher silhouette score, then check that the clusters make sense for the application.</p></div></details>
+ <details><summary>Is the K in K-Means the same as the k in k-NN?</summary><div><p>Beyond the slides: no. In K-Means, K is the number of clusters and the method is unsupervised. In k-NN, k is the number of neighbours that vote, and the method is supervised because it needs labelled data.</p></div></details>
+</div></section>
+
+<section class="band gold" id="sheet"><div class="in"><h2>Revision sheet</h2><div class="two">
+ <div><h3>Formulas and rules</h3><table><tbody id="fs"></tbody></table></div><div><h3>Swap everyday words for exam terms</h3><table><tbody id="ws"></tbody></table></div></div></div></section>
+</main>
+
+<footer class="sf"><div class="sf-in"><a href="model-evaluation.html">Previous: Model evaluation</a><a href="neural-networks.html">Next: Neural networks</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),fx=(x,d=2)=>String(Math.round((x+Number.EPSILON)*10**d)/10**d||0).replace('-','−'),sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>sum(a)/a.length;
+const eq=a=>`<p class="eq">${a.join('<br>')}</p>`,hl=s=>`<strong>${s}</strong>`,arr=p=>Array.isArray(p)?p:[p],pt=p=>arr(p).length>1?`(${arr(p).map(v=>fx(v)).join(', ')})`:fx(arr(p)[0]);
+const one=s=>{s=s.trim().replace(/[−–]/g,'-');const m=s.match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);return m?m[1]/m[2]:s===''?NaN:Number(s)};
+const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+/* run K-Means: X and M are lists of coordinate lists. A tie goes to the first centroid. */
+function km(X,M){const H=[];let prev=null;for(let t=0;t<60;t++){const d=X.map(x=>M.map(m=>dist(x,m))),lab=d.map(r=>{let k=0;r.forEach((v,i)=>{if(v<r[k]-1e-12)k=i});return k});
+  const stop=!!prev&&lab.every((v,i)=>v===prev[i]),N=M.map((m,k)=>{const g=X.filter((_,i)=>lab[i]===k);return g.length?m.map((_,j)=>mean(g.map(p=>p[j]))):m});
+  H.push({M,d,lab,prev,N,stop});if(stop)break;prev=lab;M=N}return H}
+const inertia=(X,M,lab)=>sum(X.map((x,i)=>dist(x,M[lab[i]])**2));
+const byNum=(a,b)=>a[0]-b[0];
+function iterHTML(X,h,t,names,c='M'){const K=h.M.length,two=X[0].length>1,nm=i=>names?names[i]:pt(X[i]);
+ const tab=`<div class="scroll"><table class="it"><thead><tr><th>${two?'Point':'x'}</th>${h.M.map((m,k)=>`<th>to ${c}${k+1} = ${pt(m)}</th>`).join('')}<th>Cluster</th></tr></thead><tbody>${X.map((x,i)=>{const sw=h.prev&&h.prev[i]!==h.lab[i];return`<tr><td>${names?`${names[i]} ${pt(x)}`:pt(x)}</td>${h.d[i].map((v,k)=>`<td class="${k===h.lab[i]?'m':''}">${fx(v)}</td>`).join('')}<td class="${sw?'s':''}"><span class="k${h.lab[i]}">C${h.lab[i]+1}</span>${sw?`, was C${h.prev[i]+1}`:''}</td></tr>`}).join('')}</tbody></table></div>`;
+ const up=h.M.map((m,k)=>{const id=X.map((_,i)=>i).filter(i=>h.lab[i]===k);if(!two)id.sort((a,b)=>X[a][0]-X[b][0]);if(!id.length)return`<p class="eq"><span class="k${k}">C${k+1}</span> has no points, so ${c}${k+1} stays at ${pt(m)}.</p>`;
+  const g=id.map(i=>X[i]),n=g.length,s=m.map((_,j)=>sum(g.map(p=>p[j])));return`<p class="eq"><span class="k${k}">C${k+1} = {${id.map(nm).join(', ')}}</span><br>${c}${k+1} = ${two?`(${s.map(v=>`${fx(v)} / ${n}`).join(', ')})`:`${fx(s[0])} / ${n}`} = <strong>${pt(h.N[k])}</strong></p>`}).join('');
+ const sw=h.prev?X.map((_,i)=>i).filter(i=>h.prev[i]!==h.lab[i]):[];
+ const end=h.stop?'<p><b>No point switched, so the centroids do not change. Stop: converged.</b></p>':h.prev?`<p>${sw.map(nm).join(', ')} switched cluster, so repeat.</p>`:'<p>The centroids moved, so repeat.</p>';
+ return{h:`Iteration ${t+1}`,b:`<div class="iter">@${tab}<div>${up}${end}</div></div>`}}
+const iters=(X,H,names,c)=>H.map((h,t)=>iterHTML(X,h,t,names,c));
+const flat=a=>a.map(o=>o.b.replace('@',`<h3>${o.h}</h3>`)).join(''),fold=a=>a.map(o=>`<details><summary>${o.h}</summary><div>${o.b.replace('@','')}</div></details>`).join('');
+/* silhouette of point i */
+function sil(X,lab,i){const K=Math.max(...lab)+1,own=X.map((_,j)=>j).filter(j=>j!==i&&lab[j]===lab[i]);if(!own.length)return{s:0,alone:1};const da=own.map(j=>dist(X[i],X[j])),a=mean(da);let B=null;for(let k=0;k<K;k++){if(k===lab[i])continue;const db=X.filter((_,j)=>lab[j]===k).map(p=>dist(X[i],p));if(db.length&&(!B||mean(db)<B.b))B={b:mean(db),db,k}}return{a,da,...B,s:B?(B.b-a)/Math.max(a,B.b):0}}
+const silW=(X,lab,i,n)=>{const r=sil(X,lab,i),z=v=>fx(v);if(r.alone)return'<p>This point is alone in its cluster, so s = 0 by convention.</p>';return eq([`<b>${n||'Point '+pt(X[i])}</b>`,`a = (${r.da.map(z).join(' + ')}) / ${r.da.length} = <b>${z(r.a)}</b>`,`b = (${r.db.map(z).join(' + ')}) / ${r.db.length} = <b>${z(r.b)}</b>`,hl(`s = (${z(r.b)} − ${z(r.a)}) / ${z(Math.max(r.a,r.b))} = ${fx(r.s)}`)])};
+const col=k=>`var(--c${k<0?0:k+1})`;
+
+/* ---------- street ---------- */
+const HX=[2,4,10,12,3,20,30,11,25],HP=HX.map(v=>[v]),order=[...HX].sort((a,b)=>a-b);
+const PRE=[['K = 2, slides',[4,11]],['K = 3, good start',[2,3,4]],['K = 3, poor start',[2,25,30]]];
+let M0=[4,11],steps=[],at=1,geo;
+function build(){const H=km(HP,M0.map(v=>[v]));steps=[{t:'start',M:M0}];H.forEach((h,i)=>{steps.push({t:'a',i,h,M:h.M.map(m=>m[0]),lab:h.lab});if(!h.stop)steps.push({t:'u',i,h,M:h.N.map(m=>m[0]),lab:h.lab})})}
+const houses=a=>a.map(v=>fx(v)).join(', ');
+function street(){const svg=$('st'),s=steps[at],W=svg.clientWidth||640,K=M0.length,lane=54,gy=172,H=gy+44+K*lane+10,u=(W-34)/31.5,px=v=>14+v*u,hw=Math.max(9,Math.min(24,u*.92));geo={u,px};
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ let o=`<defs><clipPath id="sc"><rect width="${W}" height="${H}" rx="14"/></clipPath><linearGradient id="sk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--auto1)"/><stop offset="1" stop-color="var(--auto2)"/></linearGradient></defs><g clip-path="url(#sc)"><rect width="${W}" height="${H}" fill="url(#sk)"/><circle cx="${W*.52}" cy="36" r="20" fill="var(--auto3)"/>`;
+ /* far skyline */
+ o+=`<path d="M0 ${gy}V${gy-42}H${W*.07}V${gy-60}H${W*.14}V${gy-36}H${W*.21}Q${W*.25} ${gy-84} ${W*.29} ${gy-36}H${W*.36}V${gy-54}H${W*.47}V${gy-34}H${W*.55}V${gy-66}H${W*.6}V${gy-40}H${W*.72}Q${W*.76} ${gy-78} ${W*.8} ${gy-40}H${W*.9}V${gy-56}H${W}V${gy}Z" fill="var(--auto4)"/>`;
+ o+=`<rect y="${gy}" width="${W}" height="${H-gy}" fill="var(--auto5)"/><rect y="${gy}" width="${W}" height="8" fill="var(--auto6)"/>`;
+ for(let v=0;v<=30;v+=5)o+=`<line x1="${px(v)}" x2="${px(v)}" y1="${gy+8}" y2="${gy+15}" stroke="#fff"/><text x="${px(v)}" y="${gy+29}" text-anchor="middle" font-size="13" fill="#fff">${v}</text>`;
+ if(s.lab)HX.forEach((v,i)=>{const k=s.lab[i];o+=`<line x1="${px(v)}" y1="${gy+4}" x2="${px(s.M[k])}" y2="${gy+42+k*lane}" stroke="var(--way${k})" stroke-width="2" opacity=".85"/>`});
+ let tags='';order.forEach((v,j)=>{const i=HX.indexOf(v),k=s.lab?s.lab[i]:-1,h=[50,78,106][j%3],x=px(v)-hw/2,y=gy-h,sw=s.t==='a'&&s.h.prev&&s.h.prev[i]!==k,w=hw*.28;
+  o+=`<rect x="${x}" y="${y}" width="${hw}" height="${h}" fill="${col(k)}"/><rect x="${x+hw*.66}" y="${y}" width="${hw*.34}" height="${h}" fill="#0003"/><rect x="${x-1.5}" y="${y-4}" width="${hw+3}" height="6" fill="${col(k)}"/><rect x="${x-1.5}" y="${y-4}" width="${hw+3}" height="6" fill="#fff5"/><rect x="${x+hw/2-w/2-1}" y="${gy-15}" width="${w+2}" height="15" fill="#2a1430"/>`;
+  for(let q=y+10;q<gy-24;q+=17)o+=`<rect x="${x+hw*.2}" y="${q}" width="${w}" height="8" fill="#ffeeb8"/><rect x="${x+hw*.58}" y="${q}" width="${w*.8}" height="8" fill="#ffeeb8"/>`;
+  tags+=(sw?`<circle cx="${px(v)}" cy="${y-16}" r="13" fill="#fff" stroke="${col(k)}" stroke-width="3"/>`:'')+`<text x="${px(v)}" y="${y-11}" text-anchor="middle" font-size="15" font-weight="700" fill="${sw?'#2a1430':'var(--auto7)'}" ${sw?'':'stroke="var(--auto8)" stroke-width="4" paint-order="stroke" stroke-linejoin="round"'}>${v}</text>`});o+=tags;
+ s.M.forEach((m,k)=>{const x=px(m),y=gy+42+k*lane,left=x>W-118,c=['#c2185b','#00897b','#4a5bd0'][k];o+=`<line x1="${x}" x2="${x}" y1="${gy+8}" y2="${y}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 4"/><rect x="${x-17}" y="${y+16}" width="34" height="22" fill="#7a4a2b"/><rect x="${x+5}" y="${y+16}" width="12" height="22" fill="#5c361e"/><rect x="${x-20}" y="${y+14}" width="40" height="5" fill="#e8c9a0"/><path d="M${x-9} ${y+14}q-1-8 5-8q6 0 5 8z" fill="#dfe6ea"/>`;
+  for(let q=0;q<6;q++)o+=`<path d="M${x-22+q*7.34} ${y}h7.34v8a3.67 3.67 0 0 1-7.34 0z" fill="${q%2?'#fff':c}"/>`;
+  o+=`<text x="${left?x-27:x+27}" y="${y+25}" text-anchor="${left?'end':'start'}" font-size="16" font-weight="700" fill="#fff">M${k+1} = ${fx(m)}</text>`});
+ if(svg.children.length!==2)svg.innerHTML='<g></g><g></g>';const G=svg.lastElementChild;
+ /* drag targets stay in the page while the picture redraws */
+ if(G.children.length!==K)G.innerHTML=M0.map((_,k)=>`<rect class="hit" data-k="${k}" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="31" width="64" height="${lane-4}" rx="8" fill="transparent"/>`).join('');
+ svg.firstElementChild.innerHTML=o+'</g>';s.M.forEach((m,k)=>{const r=G.children[k];r.setAttribute('x',px(m)-32);r.setAttribute('y',gy+38+k*lane);r.setAttribute('aria-label',`Stall M${k+1}`);r.setAttribute('aria-valuenow',fx(m))});
+ /* words */
+ const inr=s.lab?inertia(HP,s.M.map(m=>[m]),s.lab):null;let t;
+ if(s.t==='start')t=`<h3 aria-level="2">Start: K = ${K}</h3><p>${M0.map((m,k)=>`M${k+1} = ${fx(m)}`).join(', ')}. No house has chosen a stall yet.</p>`;
+ else if(s.t==='a'){const sw=s.h.prev?HX.map((_,i)=>i).filter(i=>s.h.prev[i]!==s.lab[i]):[];t=`<h3 aria-level="2">Iteration ${s.i+1}: assign</h3>`+(s.h.stop?`<p><b>No house switched, so K-Means stops.</b> Final centroids: ${s.M.map((m,k)=>`M${k+1} = ${fx(m)}`).join(', ')}.</p>`:s.h.prev?`<p>${sw.map(i=>`<b>${HX[i]} switches</b> to M${s.lab[i]+1}, because ${fx(s.h.d[i][s.lab[i]])} is less than ${fx(s.h.d[i][s.h.prev[i]])}.`).join(' ')}</p>`:`<p>Each house takes the colour of its nearest stall.</p>`)}
+ else t=`<h3 aria-level="2">Iteration ${s.i+1}: update</h3>`+s.M.map((m,k)=>{const g=HX.filter((_,i)=>s.lab[i]===k).sort((a,b)=>a-b);return`<p>M${k+1} = ${g.length?`(${g.join(' + ')}) / ${g.length} = <b>${fx(m)}</b>`:`${fx(m)}, no customers`}</p>`}).join('');
+ $('say').innerHTML=t+(inr!=null?`<p>Inertia now: <b>${fx(inr)}</b></p>`:'');
+ $('nx').disabled=at===steps.length-1;$('bk').disabled=at===0;$('pre').innerHTML=PRE.map((p,i)=>`<button data-i="${i}" aria-pressed="${p[1].join()===M0.join()}">${p[0]}</button>`).join('')}
+$('nx').onclick=()=>{at++;street()};$('bk').onclick=()=>{at--;street()};$('rs').onclick=()=>{at=0;street()};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b){M0=[...PRE[b.dataset.i][1]];build();at=0;street()}};
+const setM=(k,v)=>{if(at>0)M0=steps[at].M.map(x=>Math.round(x*2)/2);M0[k]=Math.max(0,Math.min(31,Math.round(v*2)/2));build();at=0;street()};
+{const v=$('st');let k=null;v.addEventListener('pointerdown',e=>{const h=e.target.closest('.hit');if(!h)return;k=+h.dataset.k;e.preventDefault();try{v.setPointerCapture(e.pointerId)}catch{}});v.addEventListener('pointermove',e=>{if(k===null)return;setM(k,(e.clientX-v.getBoundingClientRect().left-14)/geo.u)});for(const q of['pointerup','pointercancel'])v.addEventListener(q,()=>k=null);v.addEventListener('touchmove',e=>{if(k!==null)e.preventDefault()},{passive:false});
+v.addEventListener('keydown',e=>{const h=e.target.closest('.hit'),d={ArrowLeft:-.5,ArrowRight:.5}[e.key];if(h&&d){e.preventDefault();setM(+h.dataset.k,steps[at].M[h.dataset.k]+d)}})}
+
+/* ---------- worked examples ---------- */
+$('w1').innerHTML=flat(iters(HP,km(HP,[[4],[11]])));
+const PP=[[185,72],[170,56],[168,60],[179,68],[182,72],[188,77]],PN=['P1','P2','P3','P4','P5','P6'],H2=km(PP,[PP[0],PP[1]]);
+$('w2').innerHTML=fold(iters(PP,H2,PN))+`<details><summary>Final clusters and picture</summary><div><p><span class="k0">C1 = P1, P4, P5, P6</span>: taller and heavier. <span class="k1">C2 = P2, P3</span>: shorter and lighter. Inertia = ${fx(inertia(PP,H2[1].N,H2[1].lab))}.</p><svg id="map2b" style="max-width:560px" role="img" aria-label="Example 2 solved, with both centroids"></svg></div></details>`;
+const Q7=[1,3,5,7,11,13,15].map(v=>[v]),H3=km(Q7,[[1],[11]]);$('w3').innerHTML=flat(iters(Q7,H3,null,'c'));
+$('w4').innerHTML=[0,3,4].map(i=>silW(Q7,H3[H3.length-1].lab,i)).join('');
+function map2(id,lab,M){const svg=$(id),W=svg.clientWidth;if(!W)return;const H=Math.min(300,W*.62),X=v=>46+(v-165)*(W-66)/26,Y=v=>H-40-(v-53)*(H-60)/27;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';let s=`<path d="M46 12V${H-40}H${W-10}" fill="none" stroke="var(--soft)" stroke-width="1.5"/>`;
+ for(const v of[170,175,180,185,190])s+=`<text x="${X(v)}" y="${H-23}" text-anchor="middle" font-size="13" fill="var(--soft)">${v}</text>`;for(const v of[55,65,75])s+=`<text x="38" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--soft)">${v}</text><line x1="46" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/>`;
+ s+=`<text x="${W/2}" y="${H-5}" text-anchor="middle" font-size="14" fill="var(--ink)">Height (cm)</text><text transform="translate(13 ${H/2-14}) rotate(-90)" text-anchor="middle" font-size="14" fill="var(--ink)">Weight (kg)</text>`;
+ if(M)PP.forEach((p,i)=>s+=`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(M[lab[i]][0])}" y2="${Y(M[lab[i]][1])}" stroke="${col(lab[i])}" stroke-width="1.5"/>`);
+ PP.forEach((p,i)=>s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="8" fill="${col(lab?lab[i]:-1)}"/><text x="${X(p[0])+(i===4?-13:12)}" y="${Y(p[1])-9}" text-anchor="${i===4?'end':'start'}" font-size="14" font-weight="700" fill="var(--ink)">${PN[i]}</text>`);
+ if(M)M.forEach((m,k)=>s+=`<path d="M${X(m[0])-9} ${Y(m[1])-9}l18 18m0-18l-18 18" stroke="var(--ink)" stroke-width="5"/><text x="${X(m[0])}" y="${Y(m[1])+28}" text-anchor="middle" font-size="14" font-weight="700" fill="${col(k)}">M${k+1}</text>`);svg.innerHTML=s}
+$('ex2').addEventListener('toggle',()=>map2('map2b',H2[1].lab,H2[1].N),true);
+
+/* ---------- choosing K: values checked with scikit-learn ---------- */
+const KD=[{n:'Ten students (code example)',I:[10922.1,1725.7,244.8,136,74.5,34,19.5],S:[null,.725,.779,.693,.565,.379,.299],b:3,t:'Both methods agree on <b>K = 3</b>. Inertia drops from 1,726 to 245, then only slowly, and the silhouette score is highest at 0.78.'},{n:'Nine houses (example 1)',I:[798,150,54,16.5,4,2.5,1],S:[null,.660,.711,.607,.552,.328,.111],b:3,t:'The sharpest bend is at K = 2, but silhouette is highest at <b>K = 3</b> (0.71 against 0.66): {2, 3, 4}, {10, 11, 12}, {20, 25, 30}. If a question gives you K = 2, use 2. If it asks for the best K, compare the scores.'}];let ki=0;
+function kk(){const d=KD[ki],svg=$('elb'),W=svg.clientWidth||500,H=270,X=i=>30+i*(W-60)/6,Y=v=>H-44-v*(H-72)/d.I[0];$('ks').innerHTML=KD.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===ki}">${q.n}</button>`).join('');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';const m=ki?1:2;
+ svg.innerHTML=`<path d="M22 10V${H-44}H${W-8}" fill="none" stroke="var(--soft)"/><path d="M${d.I.map((v,i)=>X(i)+' '+Y(v)).join('L')}" fill="none" stroke="var(--c3)" stroke-width="4" stroke-linejoin="round"/>${d.I.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===m?9:5}" fill="${i===m?'var(--c1)':'var(--c3)'}"/><text x="${X(i)+(i>1?0:13)}" y="${Y(v)-(i===m?17:12)+(i?0:14)+(i===1?4:0)}" text-anchor="${i>1?'middle':'start'}" font-size="14" font-weight="${i===m?700:400}" fill="var(--ink)">${v>=1000?Math.round(v).toLocaleString('en'):fx(v,1)}</text><text x="${X(i)}" y="${H-26}" text-anchor="middle" font-size="14" fill="var(--soft)">${i+1}</text>`).join('')}<text x="${X(m)+16}" y="${Y(d.I[m])-38}" font-size="16" font-weight="700" fill="var(--c1)">elbow</text><text x="${W/2}" y="${H-5}" text-anchor="middle" font-size="14.5" fill="var(--ink)">Number of clusters K</text>`;
+ $('sbar').innerHTML=d.S.map((v,i)=>v===null?'':`<div class="bar ${i+1===d.b?'on':''}"><span>K = ${i+1}</span><i style="width:${v*100}%"></i><span>${v.toFixed(3)}</span></div>`).join('');$('ksay').innerHTML=`<p>${d.t}</p>`}
+$('ks').onclick=e=>{const b=e.target.closest('button');if(b){ki=+b.dataset.i;kk()}};
+
+/* ---------- solver ---------- */
+const parse=s=>{s=s.replace(/[−–]/g,'-');const p=[...s.matchAll(/\(([^)]*)\)/g)].map(m=>m[1].split(/[,\s;]+/).filter(Boolean).map(Number));return p.length?p:s.split(/[\s,;]+/).filter(Boolean).map(v=>[Number(v)])};
+const SP=[['Example 1','2, 4, 10, 12, 3, 20, 30, 11, 25','4, 11'],['Example 2','(185, 72), (170, 56), (168, 60), (179, 68), (182, 72), (188, 77)','(185, 72), (170, 56)'],['Practice question','1, 3, 5, 7, 11, 13, 15','1, 11']];
+$('sp').innerHTML=SP.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join('');
+function solver(){const X=parse($('sx').value),M=parse($('sm').value),D=X[0]?.length;[...$('sp').children].forEach((b,i)=>b.setAttribute('aria-pressed',SP[i][1]===$('sx').value&&SP[i][2]===$('sm').value));
+ const bad=!X.length||!M.length?'Enter some points and starting centroids.':[...X,...M].flat().some(v=>!Number.isFinite(v))?'Use numbers only.':[...X,...M].some(p=>p.length!==D)||D>3?'Every point and centroid needs the same number of values.':M.length<2||M.length>4?'Use 2 to 4 starting centroids.':X.length<M.length?'You need at least as many points as centroids.':X.length>30?'Use 30 points or fewer.':'';
+ if(bad){$('sout').innerHTML=`<p>${bad}</p>`;return}
+ const H=km(X,M),h=H[H.length-1],S=X.map((_,i)=>sil(X,h.lab,i)),I=inertia(X,h.N,h.lab),used=new Set(h.lab).size;
+ $('sout').innerHTML=flat(iters(X,H))+`<div class="iter"><h3>Inertia and silhouette of the final clusters</h3><div><p class="eq">${h.N.map((m,k)=>{const g=X.filter((_,i)=>h.lab[i]===k).map(p=>dist(p,m)**2);return g.length?`<span class="k${k}">C${k+1}</span>: ${g.map(v=>fx(v)).join(' + ')} = ${fx(sum(g))}`:''}).filter(Boolean).join('<br>')}<br><strong>Inertia = ${fx(I)}</strong></p></div>${used>1?`<div class="scroll"><table class="it"><thead><tr><th>Point</th><th>a</th><th>b</th><th>s</th></tr></thead><tbody>${X.map((x,i)=>`<tr><td>${pt(x)}</td><td>${S[i].alone?'alone':fx(S[i].a)}</td><td>${S[i].alone?'':fx(S[i].b)}</td><td class="m">${fx(S[i].s)}</td></tr>`).join('')}</tbody></table><p><b>Average silhouette = ${fx(mean(S.map(q=>q.s)))}</b></p></div>`:''}</div>`}
+const setS=i=>{$('sx').value=SP[i][1];$('sm').value=SP[i][2];solver()};$('sp').onclick=e=>{const b=e.target.closest('button');if(b)setS(+b.dataset.i)};$('sx').oninput=$('sm').oninput=solver;
+
+/* ---------- practice ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)],shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a},uniq=(n,a,b)=>{const s=new Set;while(s.size<n)s.add(R(a,b));return[...s]};
+/* a 1-D question with no equal distances, no empty cluster and the wanted number of iterations */
+function good(n,lo,hi){for(;;){const x=uniq(n,1,30),m=uniq(2,1,30).sort((a,b)=>a-b),X=x.map(v=>[v]),H=km(X,m.map(v=>[v]));if(H.length>=lo&&H.length<=hi&&H.every(h=>h.d.every(r=>Math.abs(r[0]-r[1])>.05)&&new Set(h.lab).size===2))return{x,m,X,H}}}
+const split=()=>{const a=R(1,6),A=uniq(pick([3,4]),a,a+7).sort((p,q)=>p-q),b=a+R(13,18),B=uniq(3,b,b+7).sort((p,q)=>p-q);return[A,B]};
+const GEN={
+'Distance':()=>{const p=[R(1,20),R(1,20)],m=[0,1].map(()=>[R(1,20),R(1,20)]),d=m.map(q=>dist(p,q));if(Math.abs(d[0]-d[1])<.1)return GEN.Distance();const k=d[0]<d[1]?1:2;return{q:`<p>Point <b>${pt(p)}</b>, centroids <b>M1 = ${pt(m[0])}</b> and <b>M2 = ${pt(m[1])}</b>. Find both distances and the cluster number.</p>`,a:[['to M1',d[0]],['to M2',d[1]],['Cluster',k]],w:eq([...m.map((q,i)=>{const x=p[0]-q[0],y=p[1]-q[1];return`d(M${i+1}) = √((${p[0]} − ${q[0]})² + (${p[1]} − ${q[1]})²) = √(${x*x} + ${y*y}) = √${x*x+y*y} = <b>${fx(d[i])}</b>`}),hl(`M${k} is nearer, so the point joins C${k}`)])}},
+'New centroid':()=>{const P=[...Array(pick([3,4,5]))].map(()=>[R(1,20),R(1,20)]),n=P.length,s=[0,1].map(j=>sum(P.map(p=>p[j])));return{q:`<p>A cluster contains <b>${P.map(pt).join(', ')}</b>. Find its new centroid.</p>`,a:[['First value',s[0]/n],['Second value',s[1]/n]],w:eq([`First value = (${P.map(p=>p[0]).join(' + ')}) / ${n} = ${s[0]} / ${n} = <b>${fx(s[0]/n)}</b>`,`Second value = (${P.map(p=>p[1]).join(' + ')}) / ${n} = ${s[1]} / ${n} = <b>${fx(s[1]/n)}</b>`])}},
+'One iteration':()=>{const g=good(6,2,9),h=g.H[0];return{q:`<p>Data: <b>${g.x.join(', ')}</b>. M1 = <b>${g.m[0]}</b>, M2 = <b>${g.m[1]}</b>. Do one iteration and give the new centroids.</p>`,a:[['New M1',h.N[0][0]],['New M2',h.N[1][0]]],w:iterHTML(g.X,h,0).b.replace('@','')}},
+'Full K-Means':()=>{const g=good(7,3,5),h=g.H[g.H.length-1];return{q:`<p>Data: <b>${g.x.join(', ')}</b>. K = 2, M1 = <b>${g.m[0]}</b>, M2 = <b>${g.m[1]}</b>. Run K-Means until it converges.</p>`,a:[['Final M1',h.N[0][0]],['Final M2',h.N[1][0]]],w:flat(iters(g.X,g.H))}},
+'Inertia':()=>{const c=split(),m=c.map(mean),I=c.map((g,k)=>sum(g.map(v=>(v-m[k])**2)));return{q:`<p>Final clusters: <b>C1 = {${c[0].join(', ')}}</b> and <b>C2 = {${c[1].join(', ')}}</b>. Find the inertia.</p>`,a:[['Inertia',I[0]+I[1]]],tol:.06,w:eq([...c.map((g,k)=>`M${k+1} = ${sum(g)} / ${g.length} = ${fx(m[k])}. Squared distances: ${g.map(v=>fx((v-m[k])**2)).join(' + ')} = <b>${fx(I[k])}</b>`),hl(`Inertia = ${fx(I[0])} + ${fx(I[1])} = ${fx(I[0]+I[1])}`)])}},
+'Silhouette':()=>{const c=split(),X=c.flat().map(v=>[v]),lab=c.flatMap((g,k)=>g.map(()=>k)),i=R(0,X.length-1),r=sil(X,lab,i);return{q:`<p>Final clusters: <b>C1 = {${c[0].join(', ')}}</b> and <b>C2 = {${c[1].join(', ')}}</b>. Find the silhouette of point <b>${X[i][0]}</b>.</p>`,a:[['a',r.a],['b',r.b],['s',r.s]],w:silW(X,lab,i)}}};
+let kind='One iteration',cur;function gen(){cur=GEN[kind]();$('ptype').innerHTML=Object.keys(GEN).map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('');$('pq').innerHTML=cur.q;$('pf').innerHTML=cur.a.map((a,i)=>`<label>${a[0]}<input type="text" id="pa${i}" autocomplete="off"></label>`).join('');$('pw').innerHTML=cur.w;$('pfb').textContent='';$('pd').open=false}
+$('ptype').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;gen()}};$('pnew').onclick=gen;
+$('pchk').onclick=()=>{const r=cur.a.map((a,i)=>[a[0],one($('pa'+i).value),a[1]]);if(r.every(x=>isNaN(x[1]))){$('pfb').textContent='Type your answer first.';return}const bad=r.filter(x=>!(Math.abs(x[1]-x[2])<(cur.tol||.012)));$('pfb').innerHTML=bad.length?`<b>Check ${bad.map(b=>b[0]).join(' and ')} again.</b>${bad.length<r.length?' The rest is right.':''}`:'<b>All correct.</b> Try a new question.'};
+$('pf').onkeydown=e=>{if(e.key==='Enter')$('pchk').click()};
+
+/* ---------- quiz ---------- */
+const Q=[
+['What makes K-Means unsupervised?',['It runs without a random start','Nobody chooses K','It uses data without labels','It never needs to repeat'],2,'Unsupervised means that there are no predefined labels.'],
+['What is the Euclidean distance from (182, 72) to (170, 56)?',['20','28','14','400'],0,'√(12² + 16²) = √400 = 20.'],
+['C1 = {2, 3, 4, 10}. What is its centroid?',['3.5','6','19','4.75'],3,'19 / 4 = 4.75. The centroid is the mean, not the median (3.5).'],
+['M1 = 4.75 and M2 = 19.6. Which cluster does 12 join?',['C2, because 12 is a large number','C1, because 7.25 is less than 7.6','Both, because it is on the border','C2, because it was there before'],1,'Only the current distances matter. 12 is slightly nearer to M1.'],
+['When does K-Means stop?',['When inertia reaches 0','After exactly K iterations','When no point changes cluster','When all clusters have the same size'],2,'If no point changes cluster, the centroids cannot move, so it has converged.'],
+['What is inertia?',['The sum of squared distances to the own centroid','The distance between the two centroids','The number of iterations needed','The average silhouette score'],0,'It measures how tight the clusters are.'],
+['Why not simply choose the K with the lowest inertia?',['Inertia cannot be calculated for large K','Inertia rises when K rises','Low inertia means bad clusters','Inertia keeps falling as K rises'],3,'At K = number of points it is 0, which is useless. Look for the elbow.'],
+['A point has a = 4 and b = 12. What is its silhouette?',['0.33','0.67','3.00','−0.67'],1,'(12 − 4) / 12 = 0.67.'],
+['A silhouette score is close to 0. What does it mean?',['The point is perfectly placed','The point is an outlier for sure','The point is near the border of two clusters','The calculation is wrong'],2,'a and b are almost equal, so both clusters are about equally close.'],
+['Which measure can judge K-Means without true labels?',['Silhouette score','Accuracy','Recall','F1 score'],0,'The other three compare predictions with true labels.'],
+['Spending is 1,000 to 50,000 and visits are 1 to 20. What should you do first?',['Remove the visits column','Choose a larger K','Sort the data by spending','Scale both features'],3,'Without scaling, spending decides almost all of the distance.'],
+['One group forms a ring around another. What will K-Means do?',['Find the ring if K = 2','Cut the ring into pieces','Refuse to converge','Find it after more iterations'],1,'It assigns points to the nearest centre, so it can only form compact, round groups.']];
+const card=(q,i)=>`<div class="q" data-q="${i}"><p>${q[0]}</p>${q[1].map((o,j)=>`<button data-o="${j}">${o}</button>`).join('')}<div aria-live="polite"></div></div>`;
+$('q1').innerHTML=Q.slice(0,6).map(card).join('');$('q2').innerHTML=Q.slice(6).map((q,i)=>card(q,i+6)).join('');let done=0,right=0;
+$('test').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const c=b.closest('.q'),q=Q[c.dataset.q],o=+b.dataset.o;done++;if(o===q[2])right++;c.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.className='ok';else if(j===o)x.className='no'});c.lastElementChild.innerHTML=`<b>${o===q[2]?'Correct.':'Not this one.'}</b> ${q[3]}`;$('score').textContent=`${right} right, ${done} of 12 answered`});
+
+const tb=a=>a.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('');
+$('fs').innerHTML=tb([['Distance, 1 feature','|x − m|'],['Distance, 2 features','√(Δx² + Δy²)'],['Assign','each point to its nearest centroid'],['Update','centroid = mean of its points'],['Stop','no point changes cluster'],['Inertia','sum of squared distances to own centroid'],['a','average distance to own cluster (not itself)'],['b','average distance to nearest other cluster'],['Silhouette','(b − a) / max(a, b), from −1 to +1'],['Best K','the elbow, or the highest silhouette']]);
+$('ws').innerHTML=tb([['no labels','unsupervised learning'],['group','cluster'],['centre of a group','centroid (mean)'],['straight-line distance','Euclidean distance'],['nothing changes any more','convergence'],['where the graph bends','elbow point'],['first centres','initial centroids, initialisation'],['tight group','high cohesion, low inertia'],['groups far apart','good separation'],['extreme value','outlier']]);
+
+const draw=()=>{street();map2('map2');map2('map2b',H2[1].lab,H2[1].N);kk()};
+build();setS(0);gen();draw();let lw=$('st').clientWidth;const ro=new ResizeObserver(()=>{const w=$('st').clientWidth;if(w&&Math.abs(w-lw)>1){lw=w;draw()}});ro.observe($('st'));
+}
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

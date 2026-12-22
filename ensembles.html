@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensemble learning | ML exam prep</title>
+<meta name="description" content="Ask a panel of doctors to vote. Covers bagging, Random Forest, AdaBoost, gradient boosting and XGBoost, with worked numbers.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ensemble learning | ML exam prep">
+<meta property="og:description" content="Ask a panel of doctors to vote. Covers bagging, Random Forest, AdaBoost, gradient boosting and XGBoost, with worked numbers.">
+<meta property="og:url" content="https://sultanshahdev.github.io/ml-exam-prep/ensembles.html">
+<meta property="og:image" content="https://sultanshahdev.github.io/ml-exam-prep/assets/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five coloured panels, one for each lesson">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.className='js';try{const t=JSON.parse(localStorage.getItem('mlprep-theme'));if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800;900&family=Red+Hat+Text:wght@400;600;700&family=Red+Hat+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:#fff;--ink:#35101a;--soft:#74545c;--panel:#fff3f0;--rule:#efd3cd;
+--co:#ff8a75;--coi:#35101a;--btn:#35101a;--btni:#fff;--hi:#ffe0d8;--link:#a3203b;
+--ok:#00695f;--no:#b3163a;--gr:#80656c;--auto1:#ff8a75;--auto2:#ffd9cf;--auto3:#f2b3a4;--auto4:#35101a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c1013;--ink:#fbecee;--soft:#c9aab1;--panel:#281619;--rule:#4c2f36;--co:#571d29;--coi:#ffece7;--btn:#ff9d8b;--btni:#35101a;--hi:#552630;--link:#ffab9c;--ok:#58d0c1;--no:#ff8fa5;--gr:#a58b92;--auto1:#c4566a;--auto2:#3a1018;--auto3:#5a222d;--auto4:#8a4c5a}}
+:root[data-theme=dark]{--bg:#1c1013;--ink:#fbecee;--soft:#c9aab1;--panel:#281619;--rule:#4c2f36;--co:#571d29;--coi:#ffece7;--btn:#ff9d8b;--btni:#35101a;--hi:#552630;--link:#ffab9c;--ok:#58d0c1;--no:#ff8fa5;--gr:#a58b92;--auto1:#c4566a;--auto2:#3a1018;--auto3:#5a222d;--auto4:#8a4c5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:400 16.5px/1.6 "Red Hat Text",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,4.5vw,62px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:auto}.co{background:var(--co);color:var(--coi)}.tint{background:var(--panel)}
+.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:36px}
+h1,h2,h3{font-family:"Red Hat Display",Arial,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,49px);font-weight:900}h2{font-size:clamp(26px,3.5vw,38px);font-weight:900;margin-bottom:.45em}h3{font-size:20px;font-weight:800;margin:1.6em 0 .4em;line-height:1.25}
+p{margin:.6em 0;max-width:68ch}ul,ol{padding-inline-start:1.25em;max-width:68ch;margin:.6em 0}li{margin:.35em 0}a{color:var(--link)}.note{font-size:14.5px;color:var(--soft)}svg{display:block;width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.5vw,46px);align-items:start}.two h3:first-child{margin-top:.2em}table+.two,.calc+.two,.scroll+.two,.warn+.two,.exam+.two{margin-top:28px}
+.hero .two{grid-template-columns:minmax(0,9fr) minmax(0,11fr);align-items:center}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:2px solid var(--rule)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.scroll,pre{overflow-x:auto}nav .scroll{display:flex;max-width:1180px;margin:auto}
+nav a{flex:none;padding:12px 11px;font-weight:700;font-size:15px;text-decoration:none;color:var(--ink)}nav a:first-child{padding-inline-start:0}nav a:hover{color:var(--link);text-decoration:underline}
+button,input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:22px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);padding:5px 16px}input[type=text]{border-radius:8px;padding-inline:12px}
+button{font-weight:700;cursor:pointer}button:hover{border-color:var(--link)}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],.go{background:var(--btn);border-color:var(--btn);color:var(--btni)}
+.co button:not(.go):not([aria-pressed=true]){background:transparent;border-color:currentColor;color:inherit}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-block:12px}
+input[type=range]{width:100%;height:38px;accent-color:var(--btn);margin:0}
+.ctl{display:grid;grid-template-columns:11.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:2px 0;font-variant-numeric:tabular-nums}
+.big{display:grid;grid-template-columns:auto auto;gap:4px 34px;justify-content:start;margin:14px 0 4px}.big b{font:900 clamp(38px,5.4vw,58px)/1 "Red Hat Display",Arial,sans-serif;font-variant-numeric:tabular-nums}.big span{font-weight:600}
+.exam{background:var(--hi);padding:11px 16px;border-radius:10px;max-width:74ch;margin-block:12px}.exam b:first-child{display:block;font-size:14.5px}
+.eq{margin:8px 0;font-variant-numeric:tabular-nums;line-height:1.8}.eq strong{background:var(--hi);padding:2px 7px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.calc{border:2px solid var(--rule);border-radius:14px;padding:14px 18px;background:var(--bg);margin-block:16px}.calc h3{margin-top:.1em}
+.f{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-block:8px}.f label{font-size:14.5px;font-weight:700}.f input{display:block;width:96px;font-weight:400}.f .w input{width:min(230px,72vw)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:7px 9px;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:700;border-bottom:2px solid var(--ink)}.co td{border-color:color-mix(in srgb,currentColor 35%,transparent)}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--no);font-weight:700}
+details{border-top:2px solid var(--rule)}details:last-of-type{border-bottom:2px solid var(--rule)}summary{cursor:pointer;font-weight:700;padding:12px 4px;min-height:44px}details>div{padding:0 4px 14px}
+pre{background:#2c0e16;color:#fbecee;padding:16px;border-radius:10px;font:400 14px/1.6 "Red Hat Mono",monospace;margin:0}pre i{color:#ffb9ab;font-style:normal}code{font-family:"Red Hat Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
+.warn{border:2px solid var(--no);border-radius:14px;padding:8px 18px 12px;margin-block:20px}
+.dice{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.dice span{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;font:800 20px/1 "Red Hat Display",Arial,sans-serif;border:2px solid var(--ink)}.dice .out{border-style:dashed;border-color:var(--gr);color:var(--gr)}.dice .got{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.bar{display:grid;grid-template-columns:5.6em minmax(0,1fr) 4.6em;gap:10px;align-items:center;margin:6px 0;font-variant-numeric:tabular-nums}.bar i{display:block;height:20px;border-radius:5px;background:var(--auto1);min-width:2px}.bar.t i{background:var(--ok)}
+.trees{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-block:14px}.trees div{border-top:4px solid var(--ok);padding-top:8px;font-size:15px;line-height:1.45}
+.q{padding-block:16px;border-top:2px solid var(--rule)}.q p{font-weight:700;margin-top:0}.q button{display:block;width:100%;text-align:start;font-weight:400;margin:7px 0;line-height:1.35;padding-block:9px;border-radius:14px}
+.q button.right{background:var(--btn);border-color:var(--btn);color:var(--btni);font-weight:700}.q button.wrong{border-color:var(--no);text-decoration:line-through}.q button:disabled{opacity:1}
+sup,sub{font-size:.75em;line-height:0}
+text{font-family:"Red Hat Text",Arial,sans-serif}
+@media(max-width:860px){.two,.hero .two{grid-template-columns:minmax(0,1fr)}.trees{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:15px}th,td{padding:6px 5px}.calc{padding:12px 13px}.f input{width:82px}.ctl{grid-template-columns:9.4em minmax(0,1fr) 2.8em;gap:8px}
+.stack thead{display:none}.stack tr{display:block;padding-block:9px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:1px 0}.stack td:first-child{font-weight:700}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body data-lesson="ensembles">
+<a class="skip" href="#main">Skip to the lesson</a>
+<header class="sb"><div class="sb-in">
+ <a class="sb-home" href="index.html"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="#0b57a4" d="M0 0h6v30H0z"/><path fill="#1c8294" d="M6 0h6v30H6z"/><path fill="#fbb91c" d="M12 0h6v30h-6z"/><path fill="#5b45e0" d="M18 0h6v30h-6z"/><path fill="#ff8a75" d="M24 0h6v30h-6z"/></svg>ML exam prep</a>
+ <button type="button" class="sb-btn sb-menu" aria-expanded="false" aria-controls="site-lessons">Lessons</button>
+ <div class="sb-links" id="site-lessons" role="navigation" aria-label="Lessons"><a href="svm.html">SVM</a><a href="model-evaluation.html">Evaluation</a><a href="k-means.html">K-Means</a><a href="neural-networks.html">Neural networks</a><a href="ensembles.html" aria-current="page">Ensembles</a></div>
+ <button type="button" class="sb-btn sb-theme">Dark mode</button>
+</div></header>
+
+<main id="main" tabindex="-1">
+<header class="band co hero"><div class="in two">
+ <div><h1>Five ordinary doctors beat one</h1>
+  <p>Each doctor is right 70% of the time. You ask all of them and follow the majority. This is the opening question of your slides, and the whole reason ensembles work.</p>
+  <div class="row" id="ht" role="group" aria-label="Number of doctors"></div>
+  <div class="ctl"><label for="hp">Each doctor is right</label><input type="range" id="hp" min="0.3" max="0.95" step="0.05" value="0.7"><b id="hpv"></b></div>
+  <div class="ctl"><label for="hr">Same teacher, ρ</label><input type="range" id="hr" min="0" max="1" step="0.1" value="0"><b id="hrv"></b></div>
+  <div class="big"><b id="b1"></b><b id="b2"></b><span>one doctor is right</span><span>the majority is right</span></div>
+  <p id="hsay" aria-live="polite" style="min-height:3.4em"></p></div>
+ <div><svg id="doc" role="img" aria-label="A panel of doctors, each holding up a board showing whether the diagnosis was right or wrong"></svg>
+  <div class="row"><button class="go" id="h1p">New patient</button><button id="h1k">1,000 patients</button></div></div>
+</div></header>
+
+<nav class="band" style="padding-block:0" aria-label="Sections"><div class="scroll">
+<a href="#ideas">Ideas</a><a href="#vote">Voting</a><a href="#bag">Bagging</a><a href="#rf">Random Forest</a><a href="#ada">AdaBoost</a><a href="#gb">Gradient boosting</a><a href="#xgb">XGBoost</a><a href="#cmp">Which one?</a><a href="#prac">Practice</a><a href="#test">Quiz</a><a href="#sheet">Revision sheet</a></div></nav>
+
+<section class="band" id="ideas"><div class="in">
+ <h2>Why ask many models instead of one?</h2>
+ <div class="two"><div><p>One model makes mistakes. Train a better one and it still makes mistakes. But if several models make <b>different</b> mistakes, the wrong votes cancel out and the right ones remain. That is why four friends saying "rain" beat the one who says "dry".</p>
+  <p>The members can be weak. A <b>weak learner</b> is a model only a little better than random guessing, such as a <b>decision stump</b>, which is a tree with a single split.</p>
+  <div class="exam"><b>Write this</b>Ensemble learning combines the predictions of multiple models, often weak learners, to produce a model with better accuracy and generalisation than any single member.</div></div>
+ <div><p>There are two kinds of error, and each has its own cure.</p><table class="stack"><thead><tr><th>Error</th><th>On a dartboard</th><th>Cure</th></tr></thead><tbody><tr><td>High variance</td><td>Darts scattered around the centre</td><td>Average many throws: <b>bagging, Random Forest</b></td></tr><tr><td>High bias</td><td>Darts close together but off target</td><td>Correct the aim step by step: <b>boosting</b></td></tr></tbody></table>
+  <p>The committee is written H(x). It combines T hypotheses h₁(x) … h<sub>T</sub>(x): a vote for classification, an average for regression.</p></div></div>
+ <h3>Four families, and where their diversity comes from</h3>
+ <table class="stack"><thead><tr><th>Family</th><th>How the members become different</th><th>Trained</th><th>Example</th></tr></thead><tbody><tr><td>Bagging</td><td>Each model sees a random sample of rows</td><td>In parallel</td><td>Bagged trees</td></tr><tr><td>Random Forest</td><td>Random rows, and random features at each split</td><td>In parallel</td><td><code>RandomForestClassifier</code></td></tr><tr><td>Boosting</td><td>Each model focuses on the previous mistakes</td><td>In sequence</td><td>AdaBoost, XGBoost</td></tr><tr><td>Stacking, voting</td><td>Different algorithms</td><td>In parallel</td><td><code>StackingClassifier</code></td></tr></tbody></table>
+ <p class="note">Slide 12 puts stacking and voting in one row and says a meta-model combines them. That is true for <b>stacking</b> only. A cricket captain who learns which bowler to trust is the meta-model. In plain <b>voting</b> there is no captain, just a count or an average.</p>
+</div></section>
+
+<section class="band tint" id="vote"><div class="in">
+ <h2>Counting the votes</h2>
+ <div class="two"><div><ul><li><b>Hard (majority) vote:</b> each model gives a class, and the most votes wins.</li><li><b>Weighted vote:</b> better models get bigger weights. AdaBoost does this.</li><li><b>Soft vote:</b> average the predicted probabilities, then choose the highest.</li><li><b>Average:</b> for regression, the mean of the predicted numbers. In the class activity on slide 11, guesses that are too long and too short cancel in the same way.</li></ul>
+  <div class="exam"><b>Write this</b>Hard voting counts class labels. Soft voting averages class probabilities, so it keeps the confidence of each model, which hard voting throws away.</div></div>
+ <div class="calc" style="margin-top:0"><h3>Slide 8: is this email spam?</h3><div class="f"><label class="w">P(spam) from each model<input type="text" id="vp" value="0.90, 0.45, 0.45" autocomplete="off"></label><label class="w">Model weights<input type="text" id="vw" value="1, 1, 1" autocomplete="off"></label></div><div id="vout" aria-live="polite"></div></div></div>
+ <div class="two"><div class="calc"><h3>The 5-doctor probability</h3><p>The number of right doctors follows a binomial distribution. Add up every case where more than half are right.</p><div class="f"><label>Accuracy p<input type="text" id="mp" value="0.7" autocomplete="off"></label><label>Doctors T (odd)<input type="text" id="mt" value="5" autocomplete="off"></label></div><div id="mout" aria-live="polite"></div></div>
+ <div><h3>Two conditions must hold</h3><svg id="mch" role="img" aria-label="Majority accuracy against committee size for members who are 70 percent and 40 percent accurate"></svg><ol><li><b>Better than random.</b> At 40% accuracy, adding members makes the majority worse. At exactly 50%, nothing changes.</li><li><b>Diverse, meaning independent.</b> Five doctors taught by the same teacher make the same mistakes, so they count as one doctor. Try the ρ slider at the top.</li></ol></div></div>
+</div></section>
+
+<section class="band" id="bag"><div class="in">
+ <h2>Bagging: give each doctor different patient files</h2>
+ <div class="two"><div><p>You have one training set but want many different models. So create many versions of the data. <b>Bootstrap</b> means drawing n rows <b>with replacement</b> from the n rows you have. Some rows come up twice and some never.</p>
+  <ol><li>Create many bootstrap samples.</li><li>Train one model on each sample.</li><li>Combine them by majority vote or average.</li></ol>
+  <p>On slide 14, the numbers 1 to 9 have mean 5, but four bootstrap samples give means 4.11, 5.56 (cut to 5.55 on the slide), 3 and 5.11. That spread is the variance, and averaging many models removes most of it.</p>
+  <div class="exam"><b>Write this</b>Bagging (bootstrap aggregating) trains models in parallel on random samples of the training data drawn with replacement, and combines them by voting or averaging. Its main goal is to reduce variance.</div></div>
+ <div class="calc" style="margin-top:0"><h3>Bootstrap by hand (slide 15)</h3><p>Six rows, R1 to R6. Roll a die six times.</p><div class="row"><button class="go" id="roll">Roll again</button><button id="ex15">Slide example</button></div><div id="dice" aria-live="polite"></div></div></div>
+ <div class="two"><div><h3>Out-of-bag rows</h3><p>One draw misses a given row with probability 1 − 1/n. All n draws miss it with probability (1 − 1/n)ⁿ.</p>
+  <table><thead><tr><th>n</th><th>(1 − 1/n)ⁿ</th><th>Expected OOB rows</th></tr></thead><tbody><tr><td>6</td><td>0.335</td><td>2.0</td></tr><tr><td>100</td><td>0.366</td><td>36.6</td></tr><tr><td>1,000</td><td>0.368</td><td>367.7</td></tr></tbody></table><p>For large n it settles at about <b>0.368</b>. So about 63% of the rows go in, and about 37% are out-of-bag (OOB). Each tree has never seen its OOB rows, so they work as a <b>free validation set</b>.</p></div>
+ <div class="calc"><h3>Why averaging helps, and when it stops helping</h3><p class="eq"><strong>Var = ρσ² + (1 − ρ)σ² / T</strong></p><div class="f"><label>σ² of one model<input type="text" id="s2" value="1" autocomplete="off"></label><label>Correlation ρ<input type="text" id="rh" value="0.5" autocomplete="off"></label><label>Models T<input type="text" id="tt" value="100" autocomplete="off"></label></div><div id="varo" aria-live="polite"></div></div></div>
+</div></section>
+
+<section class="band tint" id="rf"><div class="in">
+ <h2>Random Forest: also hide some of the questions</h2>
+ <div class="two"><div><p>Bagged trees still look alike. If one feature is very strong, every tree splits on it first, so ρ stays high and extra trees barely help. The fix is to hide features: each doctor may ask only a few questions, chosen at random.</p>
+  <ol><li><b>Random rows:</b> each tree learns from its own bootstrap sample.</li><li><b>Random features:</b> at every split, the tree may choose only from a random subset. The default for classification is √p features, so 16 features give 4.</li></ol>
+  <div class="exam"><b>Write this</b>A Random Forest is an ensemble of decision trees that combines bagging with random feature selection at each split. The random features reduce the correlation between trees, which lowers variance and overfitting.</div></div>
+ <div><h3>The five steps</h3><ol><li>Draw a bootstrap sample of the dataset.</li><li>Build a decision tree on it, using random features at each split.</li><li>Repeat steps 1 and 2 to create many trees.</li><li>Each tree gives its own prediction.</li><li>Classification: majority vote. Regression: average.</li></ol></div></div>
+ <h3>The student example, with the real trees</h3>
+ <p>Six students (study hours, attendance): R1 (2, 60) Fail, R2 (4, 80) Pass, R3 (6, 90) Pass, R4 (3, 70) Fail, R5 (8, 95) Pass, R6 (1, 50) Fail. A new student has 5 hours and 85% attendance. These are the five trees that the code on slide 21 builds:</p>
+ <div class="trees" id="trees"></div>
+ <p><b>Final vote: Pass, 5 to 0.</b> Slide 20 shows 4 to 1, with tree 2 voting Fail. That picture is only an illustration of how a forest outvotes one bad tree. The result, Pass, is the same.</p>
+ <div class="two"><div><pre tabindex="0" role="group" aria-label="Python code">from sklearn.ensemble import RandomForestClassifier
+import pandas as pd
+
+data = {"StudyHours": [2, 4, 6, 3, 8, 1],
+        "Attendance": [60, 80, 90, 70, 95, 50],
+        "Result": ["Fail","Pass","Pass",
+                   "Fail","Pass","Fail"]}
+df = pd.DataFrame(data)
+X = df[["StudyHours", "Attendance"]]  <i># features</i>
+y = df["Result"]                      <i># label</i>
+
+<i># 5 trees, same result on every run</i>
+model = RandomForestClassifier(n_estimators=5,
+                               random_state=42)
+model.fit(X, y)
+new = pd.DataFrame([[5, 85]], columns=X.columns)
+print("Predicted:", model.predict(new)[0])  <i># Pass</i></pre></div>
+ <div><h3>The viva question: what happens if I double it?</h3><table class="stack"><thead><tr><th>Setting</th><th>If you increase it</th></tr></thead><tbody><tr><td><code>n_estimators</code></td><td>More stable but slower. It does not overfit by itself</td></tr><tr><td><code>max_depth</code></td><td>Deeper trees, more variance</td></tr><tr><td><code>max_features</code></td><td>Trees become more alike, so ρ rises</td></tr><tr><td><code>min_samples_leaf</code></td><td>Smoother trees, less overfitting</td></tr></tbody></table>
+  <p>Here is <code>n_estimators</code> measured on 10 synthetic datasets. Test accuracy was 0.756 with 1 tree, 0.834 with 5, 0.870 with 25, 0.881 with 100 and 0.882 with 200. The first trees help a lot and the later ones hardly at all.</p>
+  <p><code>oob_score=True</code> gives a validation score without an extra split. On a synthetic dataset it was 0.893, and the real test accuracy was 0.890.</p></div></div>
+ <h3>Decision tree or Random Forest?</h3>
+ <table><thead><tr><th><span class="vh">Item</span></th><th>Decision tree</th><th>Random Forest</th></tr></thead><tbody><tr><td>Structure</td><td>Single model</td><td>Many trees</td></tr><tr><td>Stability</td><td>Changes easily with the data</td><td>More stable</td></tr><tr><td>Accuracy</td><td>May overfit</td><td>Usually higher</td></tr><tr><td>Speed</td><td>Simple and fast</td><td>Slower but robust</td></tr><tr><td>Interpretability</td><td>Easy to draw and explain</td><td>A "black box" of trees</td></tr></tbody></table>
+ <p class="note">Slide 17's picture has its two captions swapped. "Ensemble of trees" belongs to the Random Forest, and "prediction from a single decision path" belongs to the single tree. Beyond the slides: scikit-learn's forest averages the trees' probabilities, which is a soft vote, not a strict majority count.</p>
+</div></section>
+
+<section class="band" id="ada"><div class="in">
+ <h2>AdaBoost: the next doctor studies the missed cases</h2>
+ <div class="two"><div><p>Bagging asks all doctors at once. Boosting puts them in a queue. Each new doctor looks hardest at the patients the earlier ones got wrong, just as you study only the questions you got wrong in a past paper.</p>
+  <div class="exam"><b>Write this</b>Boosting trains weak learners sequentially, and each one focuses on the errors of the previous ones. It mainly reduces bias. It can overfit noisy labels if it runs for too long.</div>
+  <p class="eq">Error: <strong>ε = sum of the weights of the wrong examples</strong><br>Model weight: <strong>α = ½ ln((1 − ε) / ε)</strong><br>Wrong examples: <strong>× e<sup>α</sup></strong><br>Right examples: <strong>× e<sup>−α</sup></strong><br>Then divide by the total, so the weights add up to 1.<br>Final: <strong>H(x) = sign(Σ αₜ hₜ(x))</strong></p></div>
+ <div class="calc" style="margin-top:0"><h3>Slide 25: one round</h3><div class="f"><label>Examples<input type="text" id="an" value="10" autocomplete="off"></label><label>Wrong<input type="text" id="aw" value="3" autocomplete="off"></label></div><div id="aout" aria-live="polite"></div></div></div>
+ <div class="calc"><h3>Three rounds, until no mistakes are left</h3><p class="note">Beyond the slides: the slide stops after one round. This carries on with a well-known set of 10 points that has the same first round, ε = 0.3 and α = 0.4236. The labels are + + + − − − + + + −. A single stump cannot separate them.</p>
+  <div class="row" id="rounds"></div><svg id="ap" role="img" aria-label="Ten examples in a row, sized by their weight, with the current stump's split"></svg><div id="asay" aria-live="polite"></div></div>
+ <details><summary>What if a stump has ε = 0.5, or worse?</summary><div><p>At ε = 0.5, α = ½ ln(1) = 0, so the model gets no vote. It is no better than guessing. Above 0.5, α is negative, so its votes are reversed. This is why weak learners must be at least a little better than random.</p></div></details>
+ <details><summary>A shortcut for checking your new weights</summary><div><p>After a round, the wrong examples always share exactly half of the total weight, and the right ones share the other half. In the slide: 3 × 0.1667 = 0.5 and 7 × 0.0714 = 0.5.</p></div></details>
+</div></section>
+
+<section class="band tint" id="gb"><div class="in">
+ <h2>Gradient boosting: predict what is still missing</h2>
+ <div class="two"><div><p>AdaBoost changes the weights of the examples. Gradient boosting does something simpler: each new tree predicts the <b>residual</b>, which is the error left over. A golfer aims each shot at the remaining distance to the hole, not at the hole from the tee.</p>
+  <p class="eq"><strong>residual = y − F</strong><br><strong>F<sub>new</sub> = F<sub>old</sub> + η × residual</strong></p><p>Start from a simple guess, the mean of the targets. η is the learning rate, also called shrinkage.</p>
+  <div class="exam"><b>Write this</b>Gradient boosting builds trees sequentially. Each tree is fitted to the residual errors of the current ensemble, and its contribution is scaled by a learning rate. A smaller learning rate needs more trees but overfits less.</div></div>
+ <div class="calc" style="margin-top:0"><h3>Slide 26, with your own numbers</h3><div class="f"><label>Target y<input type="text" id="gy" value="100" autocomplete="off"></label><label>Start F₀<input type="text" id="gf" value="70" autocomplete="off"></label><label>Rate η<input type="text" id="ge" value="0.5" autocomplete="off"></label><label>Trees<input type="text" id="gt" value="3" autocomplete="off"></label></div><div id="gout" aria-live="polite"></div></div></div>
+ <p><b>What if</b> η = 1? The prediction jumps straight to 100 after one tree. On training data that looks perfect, but it also copies any noise in the target. Small steps are safer. The slide assumes each tree predicts the residual exactly. Real shallow trees only come close.</p>
+</div></section>
+
+<section class="band" id="xgb"><div class="in">
+ <h2>XGBoost: gradient boosting with a turbo and good brakes</h2>
+ <div class="two"><div><p>XGBoost means eXtreme Gradient Boosting (Chen and Guestrin, 2016). It has the same idea as above, plus six improvements:</p>
+  <table class="stack"><tbody><tr><td><b>Regularisation</b></td><td>Penalises complex trees (λ, γ), so less overfitting</td></tr><tr><td><b>Second-order maths</b></td><td>Uses the gradient and its curvature to choose better splits</td></tr><tr><td><b>Shrinkage and subsampling</b></td><td>Learning rate, plus sampling of rows and columns, borrowed from Random Forest</td></tr><tr><td><b>Missing values</b></td><td>Learns a default direction for missing data at each split</td></tr><tr><td><b>Speed</b></td><td>Parallel split finding, cache-aware, histogram method</td></tr><tr><td><b>Early stopping</b></td><td>Stops adding trees when the validation score stops improving</td></tr></tbody></table>
+  <div class="exam"><b>Write this</b>XGBoost is an optimised implementation of gradient boosting. It adds regularisation, second-order gradients, row and column subsampling, built-in handling of missing values, parallel split finding and early stopping.</div></div>
+ <div><pre tabindex="0" role="group" aria-label="Python code">from xgboost import XGBClassifier
+
+model = XGBClassifier(
+    n_estimators=500,        <i># at most 500 trees</i>
+    learning_rate=0.1,       <i># size of each step</i>
+    max_depth=4,             <i># shallow trees</i>
+    subsample=0.8,           <i># 80% of rows per tree</i>
+    colsample_bytree=0.8,    <i># 80% of columns</i>
+    reg_lambda=1.0,          <i># regularisation</i>
+    early_stopping_rounds=20,
+    eval_metric="logloss", random_state=42)
+
+<i># validation set, never the test set</i>
+model.fit(X_train, y_train,
+          eval_set=[(X_val, y_val)], verbose=False)
+print("Trees used:", model.best_iteration + 1)</pre>
+  <p>On a synthetic dataset of 2,000 rows, it was allowed 500 trees and stopped at <b>128</b>, because 20 more trees brought no improvement on the validation set.</p><p>If you lower <code>learning_rate</code>, raise <code>n_estimators</code>. Smaller steps need more of them.</p></div></div>
+</div></section>
+
+<section class="band tint" id="cmp"><div class="in">
+ <h2>Bagging or boosting? Read the data first</h2>
+ <table><thead><tr><th><span class="vh">Item</span></th><th>Bagging, Random Forest</th><th>Boosting, XGBoost</th></tr></thead><tbody><tr><td>Training</td><td>Parallel, independent</td><td>Sequential, each fixes the last</td></tr><tr><td>Base learners</td><td>Deep, full trees</td><td>Shallow trees or stumps</td></tr><tr><td>Main target</td><td>Variance</td><td>Bias (and variance)</td></tr><tr><td>Noisy labels</td><td>Robust</td><td>Can chase the noise</td></tr><tr><td>Tuning effort</td><td>Low, good defaults</td><td>Higher: rate, depth, trees</td></tr><tr><td>Typical accuracy</td><td>Strong</td><td>Often the strongest on tables</td></tr><tr><td>Picture</td><td>A jury voting independently</td><td>A relay team, each runner starting where the last one stopped</td></tr></tbody></table>
+ <div class="two"><div><h3>Slide 30, answered</h3>
+  <details><summary>A. Clean crop data, 2,000 rows, time to tune, best accuracy</summary><div><p><b>XGBoost.</b> The data is clean and tabular, and there is time to tune. Boosting is often the strongest in this case.</p></div></details>
+  <details><summary>B. Hospital records with about 15% wrong labels</summary><div><p><b>Random Forest.</b> Boosting would give more and more attention to the wrongly labelled patients, because it keeps "failing" on them. Independent trees outvote the noise.</p></div></details>
+  <details><summary>C. Project due in two days, almost no tuning</summary><div><p><b>Random Forest.</b> Its default settings already give strong results.</p></div></details>
+  <details><summary>D. Logistic regression, SVM and k-NN, each good on different customers</summary><div><p><b>Stacking.</b> The models are different algorithms with different strengths. A meta-model can learn which one to trust. Simple voting is the easier alternative.</p></div></details></div>
+ <div><h3>Answers A and B, tested</h3><p>Average test accuracy on 20 synthetic datasets of 2,000 rows. In the last column, 15% of the training labels were flipped.</p>
+  <table><thead><tr><th>Model</th><th>Clean labels</th><th>15% wrong labels</th></tr></thead><tbody><tr><td>Single tree</td><td>0.846</td><td>0.726</td></tr><tr><td>Bagging</td><td>0.902</td><td>0.875</td></tr><tr><td>Random Forest</td><td>0.903</td><td><b>0.884</b></td></tr><tr><td>AdaBoost</td><td>0.838</td><td>0.814</td></tr><tr><td>XGBoost</td><td><b>0.911</b></td><td>0.850</td></tr></tbody></table><p>XGBoost wins on clean data, and Random Forest wins when labels are noisy. This agrees with the table on slide 29.</p></div></div>
+ <h3>Pitfalls that cost marks (slide 31)</h3>
+ <ul><li><b>Preprocessing before the split.</b> Fit scalers and encoders inside a Pipeline, inside cross-validation. Trees do not need scaling anyway.</li><li><b>Early stopping on the test set.</b> Use a separate validation split, and touch the test set once.</li><li><b>Accuracy on imbalanced data.</b> Report F1, recall or ROC-AUC, and try <code>class_weight="balanced"</code>.</li><li><b>Reading importance as cause.</b> Feature importance shows association, not causation.</li></ul>
+</div></section>
+
+<section class="band" id="prac"><div class="in">
+ <h2>Practice until each step is automatic</h2>
+ <p>Solve on paper, then check. Every new question has new numbers. Fractions work too.</p>
+ <div class="row" id="ptype" role="group" aria-label="Question type"></div>
+ <div class="calc"><div id="pq"></div><div class="f" id="pf"></div><div class="row"><button class="go" id="pchk">Check</button><button id="pnew">New question</button></div><p id="pfb" aria-live="polite" style="min-height:1.6em"></p><details id="pd"><summary>Show the working</summary><div id="pw"></div></details></div>
+</div></section>
+
+<section class="band tint" id="test"><div class="in">
+ <h2>Quiz</h2><p><b id="score">0 of 14 answered</b></p><div class="two"><div id="q1"></div><div id="q2"></div></div>
+ <h3>Why, how and what-if questions</h3><p>Answer aloud first, then compare your wording. The first three are the exit ticket on slide 32.</p>
+ <details><summary>Why do 5 doctors who studied under the same teacher add little?</summary><div><p>Their errors are highly correlated. When one is wrong, the others are usually wrong as well, so the mistakes do not cancel in the vote. An ensemble needs diverse members.</p></div></details>
+ <details><summary>Bagging mainly reduces ____, and boosting mainly reduces ____.</summary><div><p>Bagging mainly reduces <b>variance</b>, by averaging independent models. Boosting mainly reduces <b>bias</b>, by correcting the errors of the previous models one after another.</p></div></details>
+ <details><summary>Why must XGBoost early stopping use a validation set, not the test set?</summary><div><p>Early stopping chooses the number of trees, so it is a tuning decision. If the test set makes that decision, information leaks into the model and the test score becomes optimistic. The test set must stay unseen until the final evaluation.</p></div></details>
+ <details><summary>Why does a Random Forest use random features as well as random rows?</summary><div><p>With random rows only, a very strong feature is chosen first by every tree, so the trees are similar and ρ is high. Hiding features at each split forces the trees to be different, which lowers ρ and therefore the variance of the average.</p></div></details>
+ <details><summary>What if you add 1,000 more trees to a forest whose trees have ρ = 0.5?</summary><div><p>Very little improves. The variance is ρσ² + (1 − ρ)σ²/T, and only the second part shrinks with T. It can never fall below ρσ² = 0.5σ². Reducing the correlation would help more than adding trees.</p></div></details>
+ <details><summary>Why does boosting use shallow trees, but Random Forest use deep ones?</summary><div><p>Deep trees have low bias and high variance, and averaging removes the variance. Boosting reduces bias step by step, so it starts from weak, high-bias learners. Deep trees in boosting would overfit quickly.</p></div></details>
+ <details><summary>What is an out-of-bag score, and why is it useful?</summary><div><p>Each tree is tested on the rows that were not in its bootstrap sample, about 37% of the data. The combined result estimates validation accuracy without needing a separate validation split.</p></div></details>
+ <details><summary>Can the training of boosting run in parallel like bagging?</summary><div><p>Not across the trees, because each tree depends on the errors of the earlier ones. XGBoost is fast because it runs the search for splits inside each tree in parallel.</p></div></details>
+ <details><summary>What if you double the learning rate of gradient boosting?</summary><div><p>Each tree corrects more of the residual, so fewer trees are needed. But the steps are less careful, and the model overfits more easily. The number of trees should be reduced at the same time.</p></div></details>
+ <details><summary>Three models give P(spam) = 0.90, 0.45, 0.45. Why do hard and soft voting disagree?</summary><div><p>Hard voting sees one vote for spam and two against, so it says not spam. Soft voting averages the probabilities to 0.60 and says spam. The first model was very confident and the others were almost undecided, and only soft voting uses that.</p></div></details>
+</div></section>
+
+<section class="band co" id="sheet"><div class="in"><h2>Revision sheet</h2><div class="two">
+ <div><h3>Formulas and facts</h3><table><tbody id="fs"></tbody></table></div><div><h3>Swap everyday words for exam terms</h3><table><tbody id="ws"></tbody></table></div></div></div></section>
+</main>
+
+<footer class="sf"><div class="sf-in"><a href="neural-networks.html">Previous: Neural networks</a><a href="index.html">All lessons</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),fx=(x,d=4)=>String(Math.round((x+Math.sign(x)*1e-12)*10**d)/10**d||0).replace('-','−'),sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>sum(a)/a.length;
+const one=s=>{s=s.trim().replace(/[−–]/g,'-');let m=s.match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);if(m)return m[1]/m[2];m=s.match(/^(-?[\d.]+)\s*%$/);return m?m[1]/100:s===''?NaN:Number(s)},nums=s=>s.replace(/[−–]/g,'-').split(/[\s,;]+/).filter(Boolean).map(Number);
+const eq=a=>`<p class="eq">${a.join('<br>')}</p>`,hl=s=>`<strong>${s}</strong>`,btns=(box,names,fn)=>{$(box).innerHTML=names.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');$(box).onclick=e=>{const b=e.target.closest('button');if(b)fn(+b.dataset.i)}},press=(box,f)=>[...$(box).children].forEach((b,i)=>b.setAttribute('aria-pressed',f(i)));
+const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)},maj=(p,T)=>{let s=0;for(let k=(T+1)/2;k<=T;k++)s+=C(T,k)*p**k*(1-p)**(T-k);return s};
+
+/* ---------- panel of doctors ---------- */
+const TS=[1,3,5,11,21];let T=5,p=.7,rho=0,V=[1,1,0,1,1],shared=0,msg='This patient: 4 of 5 doctors are right, so the majority is right.';
+const draw1=()=>{shared=Math.random()<rho?1:0;const c=Math.random()<p?1:0;return[...Array(T)].map(()=>shared?c:Math.random()<p?1:0)};
+const SK=['#f0c3a0','#c98d62','#8d5a3b','#e3a97e','#a86c45'],HA=['#2b1712','#4a2a1a','#1b1210','#6b3d22','#2b1712'];
+function docs(){const svg=$('doc'),W=svg.clientWidth||600,per=T<=5?T:T===11?(W<460?4:6):(W<460?5:7),rows=Math.ceil(T/per),cw=W/per,sz=Math.min(cw*1.32,T===1?230:T===3?215:T===5?190:T===11?125:98),ch=sz*1.24,pad=14,H=Math.max(rows*ch+pad*2,W<460?190:290),y0=(H-rows*ch)/2;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ let s=`<rect width="${W}" height="${H}" rx="16" fill="var(--auto2)"/>`;for(let r=0;r<rows;r++)s+=`<rect y="${y0+(r+1)*ch-sz*.06}" width="${W}" height="${sz*.05}" fill="var(--auto3)"/>`;
+ V.forEach((ok,i)=>{const r=Math.floor(i/per),n=Math.min(per,T-r*per),cx=(W-n*cw)/2+(i%per+.5)*cw,b=y0+(r+1)*ch-sz*.06,u=sz/100,X=v=>cx+v*u,Y=v=>b-v*u,sk=SK[i%5],ha=HA[(i*2)%5],f=i%2;
+  s+=`<path d="M${X(-34)} ${Y(0)}V${Y(38)}Q${X(-34)} ${Y(62)} ${X(-12)} ${Y(64)}H${X(12)}Q${X(34)} ${Y(62)} ${X(34)} ${Y(38)}V${Y(0)}Z" fill="#fff"/><path d="M${X(12)} ${Y(64)}Q${X(34)} ${Y(62)} ${X(34)} ${Y(38)}V${Y(0)}H${X(18)}V${Y(50)}Z" fill="#e4d9dc"/><path d="M${X(-10)} ${Y(64)}L${X(0)} ${Y(44)}L${X(10)} ${Y(64)}Z" fill="${['#7fb7c9','#f2a65a','#9a8fd1'][i%3]}"/>`;
+  if(f)s+=`<path d="M${X(-22)} ${Y(68)}V${Y(94)}A${22*u} ${22*u} 0 0 1 ${X(22)} ${Y(94)}V${Y(68)}Z" fill="${ha}"/>`;
+  s+=`<rect x="${X(-6)}" y="${Y(74)}" width="${12*u}" height="${14*u}" fill="${sk}"/><circle cx="${X(0)}" cy="${Y(88)}" r="${17*u}" fill="${sk}"/><path d="M${X(-18)} ${Y(90)}Q${X(-17)} ${Y(110)} ${X(0)} ${Y(109)}Q${X(17)} ${Y(110)} ${X(18)} ${Y(90)}Q${X(8)} ${Y(101)} ${X(-6)} ${Y(100)}Q${X(-14)} ${Y(99)} ${X(-18)} ${Y(90)}Z" fill="${ha}"/><circle cx="${X(-6)}" cy="${Y(87)}" r="${1.9*u}" fill="#2b1712"/><circle cx="${X(6)}" cy="${Y(87)}" r="${1.9*u}" fill="#2b1712"/><path d="M${X(-5)} ${Y(79)}Q${X(0)} ${Y(ok?75:82)} ${X(5)} ${Y(79)}" fill="none" stroke="#2b1712" stroke-width="${1.7*u}" stroke-linecap="round"/><path d="M${X(-12)} ${Y(62)}Q${X(-14)} ${Y(44)} ${X(-3)} ${Y(42)}" fill="none" stroke="#35101a" stroke-width="${2.2*u}"/>`;
+  s+=`<rect x="${X(-25)}" y="${Y(44)}" width="${50*u}" height="${34*u}" rx="${5*u}" fill="${ok?'#00695f':'#35101a'}"/><path d="${ok?`M${X(-10)} ${Y(27)}l${7*u} ${8*u} ${14*u} ${-17*u}`:`M${X(-8)} ${Y(35)}l${16*u} ${16*u}m0 ${-16*u}l${-16*u} ${16*u}`}" fill="none" stroke="${ok?'#fff':'#ff8a75'}" stroke-width="${5*u}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(-26)}" cy="${Y(26)}" r="${5.5*u}" fill="${sk}"/><circle cx="${X(26)}" cy="${Y(26)}" r="${5.5*u}" fill="${sk}"/>`});
+ svg.innerHTML=s;$('hpv').textContent=Math.round(p*100)+'%';$('hrv').textContent=rho.toFixed(1);press('ht',i=>TS[i]===T);
+ $('b1').textContent=Math.round(p*100)+'%';$('b2').textContent=((rho*p+(1-rho)*maj(p,T))*100).toFixed(1)+'%';$('hsay').innerHTML=msg}
+const say=()=>{const k=sum(V),ok=k>T/2;msg=`This patient: ${k} of ${T} ${T===1?'doctor is':'doctors are'} right, so the majority is <b>${ok?'right':'wrong'}</b>.${shared&&T>1?' They all repeated the same teacher\'s answer.':''}`};
+const fresh=()=>{V=draw1();say();docs()};btns('ht',TS.map(t=>t===1?'1 doctor':t),i=>{T=TS[i];fresh()});$('hp').oninput=e=>{p=+e.target.value;fresh()};$('hr').oninput=e=>{rho=+e.target.value;fresh()};$('h1p').onclick=fresh;
+$('h1k').onclick=()=>{let r=0;for(let i=0;i<1000;i++){V=draw1();if(sum(V)>T/2)r++}msg=`Out of 1,000 simulated patients, the majority was right for <b>${r}</b>. One doctor would be right for about ${Math.round(p*1000)}.`;docs()};
+
+/* ---------- voting ---------- */
+const vwork=(P,W)=>{const yes=P.filter(v=>v>=.5).length,no=P.length-yes,wy=sum(P.map((v,i)=>v>=.5?W[i]:0)),wn=sum(W)-wy,s=mean(P),tie=(a,b)=>a===b?'a tie':a>b?'Yes':'No';return eq([`Hard vote: ${yes} yes, ${no} no → <b>${tie(yes,no)}</b>`,...(new Set(W).size>1?[`Weighted vote: ${fx(wy)} yes, ${fx(wn)} no → <b>${tie(wy,wn)}</b>`]:[]),hl(`Soft vote: (${P.map(v=>fx(v)).join(' + ')}) / ${P.length} = ${fx(s,3)} → ${s>=.5?'Yes':'No'}`)])};
+function vt(){const P=nums($('vp').value),W=nums($('vw').value);$('vout').innerHTML=P.length&&P.length===W.length&&P.every(v=>v>=0&&v<=1)&&W.every(v=>v>=0)?vwork(P,W)+'<p>Yes means spam. Give model 1 a weight of 3 to see the weighted vote change the answer.</p>':'<p>Enter probabilities from 0 to 1, and one weight for each model.</p>'}$('vp').oninput=$('vw').oninput=vt;
+const mwork=(p,T)=>{const o=[];for(let k=(T+1)/2;k<=T;k++)o.push([k,C(T,k),C(T,k)*p**k*(1-p)**(T-k)]);const q=fx(1-p);return eq([`Majority means at least ${(T+1)/2} of ${T} right.`,...o.map(([k,c,v])=>`P(${k} right) = ${c} × ${fx(p)}<sup>${k}</sup>${T-k?` × ${q}<sup>${T-k}</sup>`:''} = <b>${fx(v)}</b>`),hl(`P(majority right) = ${fx(sum(o.map(x=>x[2])))}`)])};
+function mj(){const P=one($('mp').value),t=one($('mt').value),ok=P>0&&P<1&&Number.isInteger(t)&&t%2===1&&t>0&&t<16;$('mout').innerHTML=ok?mwork(P,t)+`<p>${t===1?'One doctor alone.':P>.5?`Better than one doctor by ${fx((maj(P,t)-P)*100,1)} percentage points.`:P<.5?`Worse than one doctor by ${fx((P-maj(P,t))*100,1)} percentage points.`:'Exactly the same as one doctor.'}</p>`:'<p>Enter p between 0 and 1, and an odd number of doctors up to 15.</p>'}$('mp').oninput=$('mt').oninput=mj;
+function mch(){const svg=$('mch'),W=svg.clientWidth||480,H=250,L=[1,3,5,11,21,51],X=i=>54+i*(W-170)/5,Y=v=>H-40-v*(H-62);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';let s='';for(const v of[0,.5,1])s+=`<line x1="38" x2="${X(5)}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" stroke-width="1.5"/><text x="30" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--soft)">${v*100}</text>`;
+ for(const[q,c,n]of[[.7,'var(--ok)','70% members'],[.4,'var(--no)','40% members']]){s+=`<path d="M${L.map((t,i)=>X(i)+' '+Y(maj(q,t))).join('L')}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`+L.map((t,i)=>`<circle cx="${X(i)}" cy="${Y(maj(q,t))}" r="5" fill="${c}"/><text x="${X(i)}" y="${Y(maj(q,t))+(q>.5?22:-12)}" text-anchor="middle" font-size="13" fill="var(--ink)">${fx(maj(q,t)*100,1)}</text>`).join('')+`<text x="${X(5)+14}" y="${Y(maj(q,51))+5}" font-size="14.5" font-weight="700" fill="${c}">${n}</text>`}
+ svg.innerHTML=s+L.map((t,i)=>`<text x="${X(i)}" y="${H-21}" text-anchor="middle" font-size="13.5" fill="var(--soft)">${t}</text>`).join('')+`<text x="${(54+X(5))/2}" y="${H-3}" text-anchor="middle" font-size="14" fill="var(--ink)">Number of independent models</text>`}
+
+/* ---------- bootstrap ---------- */
+const bwork=r=>{const u=[1,2,3,4,5,6].filter(v=>r.includes(v)),o=[1,2,3,4,5,6].filter(v=>!r.includes(v));return[u,o]};
+function dice(r){const[u,o]=bwork(r);$('dice').innerHTML=`<p>Rolls: <b>${r.join(', ')}</b></p><div class="dice">${[1,2,3,4,5,6].map(v=>`<span class="${r.includes(v)?'got':'out'}">R${v}</span>`).join('')}</div>`+eq([`In-bag: ${u.map(v=>'R'+v).join(', ')} (${u.length} different rows)`,hl(`Out-of-bag: ${o.length?o.map(v=>'R'+v).join(', '):'none'} (${o.length})`),`Expected: 6 × (5/6)⁶ = 2.0 rows`])}
+const rnd6=()=>[...Array(6)].map(()=>1+Math.floor(Math.random()*6));$('roll').onclick=()=>dice(rnd6());$('ex15').onclick=()=>dice([2,5,2,6,1,5]);
+const vawork=(s,r,t)=>eq([`Var = ${fx(r)} × ${fx(s)} + (1 − ${fx(r)}) × ${fx(s)} / ${t}`,`&nbsp;&nbsp;= ${fx(r*s)} + ${fx((1-r)*s/t)}`,hl(`Var = ${fx(r*s+(1-r)*s/t)}`)]);
+function va(){const s=one($('s2').value),r=one($('rh').value),t=one($('tt').value);$('varo').innerHTML=s>0&&r>=0&&r<=1&&t>=1?vawork(s,r,t)+`<p>${r?`However many models you add, it cannot fall below ρσ² = <b>${fx(r*s)}</b>.`:`With independent models the variance is divided by T.`} ${r>0?'Set ρ = 0 to compare with independent models.':''}</p>`:'<p>Enter σ² above 0, ρ from 0 to 1, and T of at least 1.</p>'}for(const i of['s2','rh','tt'])$(i).oninput=va;
+
+/* ---------- the real forest from slide 21's code (random_state=42) ---------- */
+$('trees').innerHTML=[[[2,3,3,3,4,5],'Attendance > 75'],[[2,3,4,4,4,6],'Study hours > 3.5'],[[1,1,2,3,5,6],'Study hours > 3'],[[1,2,3,5,5,6],'Study hours > 3'],[[1,2,4,4,4,6],'Attendance > 75']].map(([r,q],i)=>`<div><b>Tree ${i+1}</b><br>Rows ${r.join(', ')}<br>OOB: ${bwork(r)[1].map(v=>'R'+v).join(', ')}<br>Splits on:<br><b>${q}</b><br><span class="ok">Pass</span></div>`).join('');
+
+/* ---------- AdaBoost ---------- */
+const alpha=e=>.5*Math.log((1-e)/e),awork=(n,w)=>{const e=w/n,a=alpha(e),x=Math.exp(a)/n,y=Math.exp(-a)/n,z=w*x+(n-w)*y;return eq([`Start: every weight = 1/${n} = ${fx(1/n)}`,`ε = ${w} × ${fx(1/n)} = <b>${fx(e)}</b>`,`α = ½ ln((1 − ${fx(e)}) / ${fx(e)}) = <b>${fx(a)}</b>`,`Wrong: ${fx(1/n)} × e<sup>${fx(a)}</sup> = ${fx(1/n)} × ${fx(Math.exp(a),3)} = ${fx(x)}`,`Right: ${fx(1/n)} × e<sup>${fx(-a)}</sup> = ${fx(1/n)} × ${fx(Math.exp(-a),3)} = ${fx(y)}`,`Total = ${w} × ${fx(x)} + ${n-w} × ${fx(y)} = ${fx(z)}`,hl(`New weights: wrong ${fx(x)} / ${fx(z)} = ${fx(x/z)}, right ${fx(y)} / ${fx(z)} = ${fx(y/z)}`)])};
+function ad(){const n=one($('an').value),w=one($('aw').value);$('aout').innerHTML=Number.isInteger(n)&&Number.isInteger(w)&&w>0&&w<n&&n<1001?awork(n,w)+(w/n>.5?'<p>This model is worse than guessing, so α is negative.</p>':w/n===.5?'<p>This model only guesses, so α = 0 and the weights do not change.</p>':'<p>The wrong examples are now heavier, so the next stump must pay attention to them.</p>'):'<p>Enter whole numbers, with at least one wrong and one right.</p>'}$('an').oninput=$('aw').oninput=ad;
+const Y10=[1,1,1,-1,-1,-1,1,1,1,-1],ST=[[2.5,1],[8.5,1],[5.5,-1]],RD=[];{let D=Array(10).fill(.1),F=Array(10).fill(0);for(const[th,s]of ST){const h=Y10.map((_,i)=>i<th?s:-s),e=sum(D.filter((_,i)=>h[i]!==Y10[i])),a=alpha(e),N=D.map((d,i)=>d*Math.exp(-a*Y10[i]*h[i])),z=sum(N),D2=N.map(v=>v/z);F=F.map((v,i)=>v+a*h[i]);RD.push({th,s,h,e,a,D,D2,F:[...F]});D=D2}}
+let rd=0;function apic(){const svg=$('ap'),W=svg.clientWidth||900,H=rd===3?120:176,cw=(W-20)/10,X=i=>10+(i+.5)*cw;press('rounds',i=>i===rd);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';const sg=v=>v>0?'+':'−';
+ if(rd===3){const F=RD[2].F;svg.innerHTML=Y10.map((y,i)=>`<circle cx="${X(i)}" cy="46" r="${Math.min(24,cw*.42)}" fill="${F[i]>0?'var(--ok)':'var(--auto4)'}"/><text x="${X(i)}" y="54" text-anchor="middle" font-size="24" font-weight="700" fill="${F[i]>0?'var(--bg)':'#fff'}">${sg(F[i])}</text><text x="${X(i)}" y="92" text-anchor="middle" font-size="${W<460?11.5:14}" fill="var(--ink)">${fx(F[i],2)}</text><text x="${X(i)}" y="112" text-anchor="middle" font-size="13" fill="var(--soft)">x${i}</text>`).join('');
+  $('asay').innerHTML=eq([`H(x) = sign(${RD.map((r,i)=>`${fx(r.a)} h${'₁₂₃'[i]}(x)`).join(' + ')})`,hl('All 10 signs match the labels: + + + − − − + + + −. Zero mistakes.')])+'<p>Each stump alone makes 3 or 4 mistakes. The weighted vote of three makes none.</p>';return}
+ const r=RD[rd],tx=10+(r.th+.5)*cw;let s=`<rect x="${r.s>0?10:tx}" y="26" width="${r.s>0?tx-10:W-10-tx}" height="106" fill="var(--hi)"/><line x1="${tx}" x2="${tx}" y1="26" y2="140" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 5"/><text x="${r.s>0?16:W-16}" y="20" text-anchor="${r.s>0?'start':'end'}" font-size="14" font-weight="700" fill="var(--ink)">stump says +</text>`;
+ Y10.forEach((y,i)=>{const bad=r.h[i]!==y,q=Math.sqrt(r.D[i]*6)*Math.min(27,cw*.36);s+=(bad?`<circle cx="${X(i)}" cy="80" r="${q+(W<460?3.5:6)}" fill="none" stroke="var(--no)" stroke-width="${W<460?2.5:3.5}"/>`:'')+`<circle cx="${X(i)}" cy="80" r="${q}" fill="${y>0?'var(--ok)':'var(--auto4)'}"/><text x="${X(i)}" y="${80+Math.min(8,q*.45)}" text-anchor="middle" font-size="${Math.min(24,q*1.4)}" font-weight="700" fill="${y>0?'var(--bg)':'#fff'}">${sg(y)}</text><text x="${X(i)}" y="152" text-anchor="middle" font-size="${W<460?11:14}" fill="var(--ink)">${r.D[i].toFixed(W<460?2:3)}</text><text x="${X(i)}" y="171" text-anchor="middle" font-size="13" fill="var(--soft)">x${i}</text>`});svg.innerHTML=s;
+ const bad=Y10.map((_,i)=>i).filter(i=>r.h[i]!==Y10[i]);$('asay').innerHTML=`<p>The size of a circle is its weight now. A ring marks a mistake.</p>`+eq([`Wrong: ${bad.map(i=>'x'+i).join(', ')}`,`ε = ${bad.map(i=>fx(r.D[i])).join(' + ')} = <b>${fx(r.e)}</b>`,hl(`α = ½ ln((1 − ${fx(r.e)}) / ${fx(r.e)}) = ${fx(r.a)}`),`Next weights: ${bad.map(i=>`x${i} = ${fx(r.D2[i])}`).join(', ')}. The others shrink.`])}
+btns('rounds',['Round 1','Round 2','Round 3','Final vote'],i=>{rd=i;apic()});
+
+/* ---------- gradient boosting ---------- */
+const gsteps=(y,f,e,n)=>{const o=[];for(let i=0;i<n;i++){const r=y-f,g=f+e*r;o.push([f,r,g]);f=g}return o},sb=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+const gwork=(y,f,e,n)=>eq([...gsteps(y,f,e,n).map(([a,r,g],i)=>`Tree ${i+1}: residual = ${fx(y)} − ${fx(a)} = ${fx(r)}. F${sb(i+1)} = ${fx(a)} + ${fx(e)} × ${r<0?`(${fx(r)})`:fx(r)} = <b>${fx(g)}</b>`)]);
+function gb(){const y=one($('gy').value),f=one($('gf').value),e=one($('ge').value),n=one($('gt').value);if(![y,f].every(Number.isFinite)||!(e>0&&e<=1)||!(n>=1&&n<=10&&Number.isInteger(n))){$('gout').innerHTML='<p>Enter y and F₀, a rate above 0 and up to 1, and 1 to 10 trees.</p>';return}
+ const o=gsteps(y,f,e,n),m=Math.max(Math.abs(y),Math.abs(f),1),bar=(l,v,c='')=>`<div class="bar ${c}"><span>${l}</span><i style="width:${Math.max(0,v/m*100)}%"></i><b>${fx(v,2)}</b></div>`;$('gout').innerHTML=gwork(y,f,e,n)+bar('Start',f)+o.map((q,i)=>bar('+ Tree '+(i+1),q[2])).join('')+bar('Target',y,'t')+`<p>The residual is multiplied by ${fx(1-e)} each time. What is left now: <b>${fx(y-o[n-1][2])}</b>.</p>`}for(const i of['gy','gf','ge','gt'])$(i).oninput=gb;
+
+/* ---------- practice ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)];
+const GEN={
+'Majority vote':()=>{const P=pick([.6,.65,.75,.8,.9,.4]),t=pick([3,5]);return{q:`<p><b>${t}</b> independent models are each right with probability <b>${P}</b>. What is the probability that the majority is right? Give 3 decimal places.</p>`,a:[['P(majority)',maj(P,t)]],tol:.0011,w:mwork(P,t)}},
+'Hard and soft vote':()=>{const n=pick([3,5]);let P;do P=[...Array(n)].map(()=>pick([.1,.2,.3,.35,.4,.45,.55,.6,.7,.8,.9,.95]));while(Math.abs(mean(P)-.5)<.01);return{q:`<p>${n} models give P(yes) = <b>${P.join(', ')}</b>. Count the hard votes for yes (0.5 or more), and find the soft vote average.</p>`,a:[['Votes for yes',P.filter(v=>v>=.5).length],['Soft average',mean(P)]],w:vwork(P,P.map(()=>1))}},
+'Out-of-bag rows':()=>{const r=rnd6(),[u,o]=bwork(r);return{q:`<p>A dataset has 6 rows. A bootstrap sample drew rows <b>${r.join(', ')}</b>. How many different rows are in-bag, and how many are out-of-bag?</p>`,a:[['In-bag',u.length],['Out-of-bag',o.length]],w:eq([`In-bag: ${u.map(v=>'R'+v).join(', ')} = <b>${u.length}</b>`,hl(`Out-of-bag: ${o.length?o.map(v=>'R'+v).join(', '):'none'} = ${o.length}`)])}},
+'Variance of the average':()=>{const s=pick([1,2,4,5]),r=pick([0,.1,.2,.3,.5,.8]),t=pick([10,20,50,100]);return{q:`<p>σ² = <b>${s}</b>, ρ = <b>${r}</b>, T = <b>${t}</b>. Find the variance of the average.</p>`,a:[['Variance',r*s+(1-r)*s/t]],tol:.0021,w:vawork(s,r,t)}},
+'AdaBoost round':()=>{const n=pick([5,8,10,20]),w=R(1,Math.ceil(n/2)-1),e=w/n,a=alpha(e);return{q:`<p><b>${n}</b> examples have equal weights. A stump gets <b>${w}</b> wrong. Find ε, α, and the new weight of one wrong and one right example. Use 3 decimal places.</p>`,a:[['ε',e],['α',a],['Wrong weight',.5/w],['Right weight',.5/(n-w)]],tol:.0016,w:awork(n,w)}},
+'Gradient boosting':()=>{const y=pick([50,60,80,100,120]),f=y-pick([-20,10,20,30,40]),e=pick([.1,.2,.5,.3]),o=gsteps(y,f,e,2);return{q:`<p>Target y = <b>${y}</b>, start F₀ = <b>${f}</b>, learning rate = <b>${e}</b>. Each tree predicts the residual exactly. Find F₁ and F₂.</p>`,a:[['F₁',o[0][2]],['F₂',o[1][2]]],tol:.011,w:gwork(y,f,e,2)}}};
+let kind='AdaBoost round',cur;function gen(){cur=GEN[kind]();$('ptype').innerHTML=Object.keys(GEN).map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('');$('pq').innerHTML=cur.q;$('pf').innerHTML=cur.a.map((a,i)=>`<label>${a[0]}<input type="text" id="pa${i}" autocomplete="off"></label>`).join('');$('pw').innerHTML=cur.w;$('pfb').textContent='';$('pd').open=false}
+$('ptype').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;gen()}};$('pnew').onclick=gen;
+$('pchk').onclick=()=>{const r=cur.a.map((a,i)=>[a[0],one($('pa'+i).value),a[1]]);if(r.every(x=>isNaN(x[1]))){$('pfb').textContent='Type your answer first.';return}const bad=r.filter(x=>!(Math.abs(x[1]-x[2])<(cur.tol||.0051)));$('pfb').innerHTML=bad.length?`<b>Check ${bad.map(b=>b[0]).join(' and ')} again.</b>${bad.length<r.length?' The rest is right.':''}`:'<b>All correct.</b> Try a new question.'};
+$('pf').onkeydown=e=>{if(e.key==='Enter')$('pchk').click()};
+
+/* ---------- quiz ---------- */
+const Q=[
+['What is a weak learner?',['A model that always gives the wrong answer','A model trained on very little data','A model a little better than random guessing','A model with too many features'],2,'A decision stump is the usual example.'],
+['Five independent doctors are each right 70% of the time. How often is the majority right?',['About 84%','Exactly 70%','About 75%','About 97%'],0,'0.3087 + 0.3602 + 0.1681 = 0.8369.'],
+['Each model is only 40% accurate. What happens as you add more of them?',['The majority slowly reaches 50%','Nothing changes','The majority becomes more accurate','The majority becomes less accurate'],3,'Members must be better than random. With 51 such models the majority is right only about 7% of the time.'],
+['What does "with replacement" mean in the bootstrap?',['Missing values are replaced','A row can be drawn more than once','Old models are replaced by new ones','Wrong labels are corrected'],1,'That is why some rows repeat and others are out-of-bag.'],
+['About what share of the rows is out-of-bag for one tree?',['63%','50%','37%','20%'],2,'(1 − 1/n)ⁿ is about 0.368 for large n.'],
+['What does Random Forest add to bagging of trees?',['Random features at each split','Sequential training','Example weights','A meta-model'],0,'Hiding features makes the trees less alike, so ρ falls.'],
+['A dataset has 25 features. How many does each split consider by default in classification?',['25','12','10','5'],3,'√25 = 5.'],
+['ρ = 0.5 and σ² = 1. What is the lowest variance that adding trees can reach?',['0','0.5','0.01','0.25'],1,'Only the second term shrinks with T, so ρσ² = 0.5 remains.'],
+['How are boosting models trained?',['In parallel, on random rows','All at once, on the same rows','In sequence, each fixing earlier errors','In any order'],2,'Each model depends on the mistakes of the ones before it.'],
+['In AdaBoost, a stump has ε = 0.3. What is α?',['0.42','0.30','0.85','0.70'],0,'½ ln(0.7 / 0.3) = 0.4236.'],
+['What does each new tree in gradient boosting predict?',['The original target again','The class weights','The learning rate','The residual that is left'],3,'residual = y − F, the error left by the current ensemble.'],
+['About 15% of your labels are wrong. Which is the safer choice?',['XGBoost with 5,000 trees','Random Forest','AdaBoost with many rounds','A single deep tree'],1,'Independent trees outvote the noise. Boosting can chase it.'],
+['Which data should decide XGBoost early stopping?',['The test set','The training set','A separate validation set','All the data together'],2,'Early stopping is a tuning choice, so the test set must stay unseen.'],
+['Which ensemble uses a meta-model?',['Stacking','Bagging','Random Forest','AdaBoost'],0,'The meta-model learns how to combine the base models.']];
+const card=(q,i)=>`<div class="q" data-q="${i}"><p>${q[0]}</p>${q[1].map((o,j)=>`<button data-o="${j}">${o}</button>`).join('')}<div aria-live="polite"></div></div>`;
+$('q1').innerHTML=Q.slice(0,7).map(card).join('');$('q2').innerHTML=Q.slice(7).map((q,i)=>card(q,i+7)).join('');let done=0,right=0;
+$('test').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const c=b.closest('.q'),q=Q[c.dataset.q],o=+b.dataset.o;done++;if(o===q[2])right++;c.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.className='right';else if(j===o)x.className='wrong'});c.lastElementChild.innerHTML=`<b>${o===q[2]?'Correct.':'Not this one.'}</b> ${q[3]}`;$('score').textContent=`${right} right, ${done} of 14 answered`});
+
+const tb=a=>a.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('');
+$('fs').innerHTML=tb([['Majority of 5 at 70%','0.3087 + 0.3602 + 0.1681 = 0.837'],['Never drawn (OOB)','(1 − 1/n)ⁿ ≈ 0.368'],['Variance of an average','ρσ² + (1 − ρ)σ² / T'],['Features per split','√p for classification'],['AdaBoost error','ε = weights of the wrong examples'],['AdaBoost model weight','α = ½ ln((1 − ε) / ε)'],['Example weights','wrong × e<sup>α</sup>, right × e<sup>−α</sup>, normalise'],['Gradient boosting','F + η × (y − F)'],['Bagging','parallel, cuts variance'],['Boosting','sequential, cuts bias'],['Two conditions','better than random, and diverse']]);
+$('ws').innerHTML=tb([['a group of models','ensemble, committee of hypotheses'],['slightly better than guessing','weak learner'],['a tree with one question','decision stump'],['draw rows, repeats allowed','bootstrap sampling with replacement'],['rows not drawn','out-of-bag (OOB) samples'],['models make different mistakes','diversity, low correlation'],['count the votes','hard (majority) voting'],['average the confidence','soft voting'],['error that is left','residual'],['size of each step','learning rate, shrinkage'],['stop adding trees in time','early stopping'],['a model that combines models','meta-model (stacking)']]);
+
+const draw=()=>{docs();mch();apic()};
+vt();mj();dice([2,5,2,6,1,5]);va();ad();gb();gen();draw();let lw=$('doc').clientWidth;const ro=new ResizeObserver(()=>{const w=$('doc').clientWidth;if(w&&Math.abs(w-lw)>1){lw=w;draw()}});ro.observe($('doc'));
+}
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model evaluation | ML exam prep</title>
+<meta name="description" content="Lower a net through a lake to see how a threshold changes precision and recall. Covers overfitting, imbalance, the confusion matrix, ROC, AUC and cross-validation.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Model evaluation | ML exam prep">
+<meta property="og:description" content="Lower a net through a lake to see how a threshold changes precision and recall. Covers overfitting, imbalance, the confusion matrix, ROC, AUC and cross-validation.">
+<meta property="og:url" content="https://sultanshahdev.github.io/ml-exam-prep/model-evaluation.html">
+<meta property="og:image" content="https://sultanshahdev.github.io/ml-exam-prep/assets/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five coloured panels, one for each lesson">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.className='js';try{const t=JSON.parse(localStorage.getItem('mlprep-theme'));if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:#fff;--ink:#12242a;--soft:#4b5f66;--panel:#eef4f3;--rule:#cbd7d8;
+--lake:#0b5566;--deep:#073a48;--mid:#17788c;--sky:#c9e8ee;
+--fish:#ff8f1f;--boot:#8a7259;--bad:#c4301f;--link:#0b6377;--hi:#ffe9cf}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f191c;--ink:#e9f1f2;--soft:#a4b6bb;--panel:#182529;--rule:#34464c;--lake:#0a3e4b;--deep:#062a34;--mid:#11596a;--sky:#173743;--boot:#b79c7e;--bad:#ff7a68;--link:#74c9da;--hi:#4a3216}}
+:root[data-theme=dark]{--bg:#0f191c;--ink:#e9f1f2;--soft:#a4b6bb;--panel:#182529;--rule:#34464c;--lake:#0a3e4b;--deep:#062a34;--mid:#11596a;--sky:#173743;--boot:#b79c7e;--bad:#ff7a68;--link:#74c9da;--hi:#4a3216}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.58 "Source Sans 3",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,4.5vw,62px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:auto}.lake{background:var(--lake);color:#fff}.tint{background:var(--panel)}
+.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:34px}
+h1,h2,h3{font-family:Lexend,Arial,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(31px,4.4vw,46px);font-weight:800}h2{font-size:clamp(26px,3.4vw,36px);font-weight:700;margin-bottom:.5em}h3{font-size:19.5px;font-weight:600;margin:1.7em 0 .4em;line-height:1.3}
+p{margin:.6em 0;max-width:68ch}ul,ol{padding-inline-start:1.25em;max-width:68ch;margin:.6em 0}li{margin:.35em 0}
+a{color:var(--link)}.note{font-size:15px;color:var(--soft)}svg{display:block;width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.5vw,46px);align-items:start}.two h3:first-child{margin-top:.2em}
+.hero .two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.hero .two>div:first-child{align-self:center}.cm{margin-top:14px}nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:2px solid var(--rule)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.scroll,pre{overflow-x:auto}nav .scroll{display:flex;max-width:1180px;margin:auto}
+nav a{flex:none;padding:12px 11px;font-weight:600;font-size:15.5px;text-decoration:none;color:var(--ink)}nav a:first-child{padding-inline-start:0}nav a:hover{color:var(--link);text-decoration:underline}
+button,input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);padding:6px 13px}
+button{font-weight:600;cursor:pointer}button:hover{border-color:var(--link)}button[aria-pressed=true],.go{background:var(--lake);border-color:var(--lake);color:#fff}
+.lake button{background:transparent;border-color:#ffffff80;color:#fff}.lake button[aria-pressed=true],.lake button:hover{background:#fff;color:#073a48;border-color:#fff}
+:focus-visible{outline:3px solid var(--fish);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-block:12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--fish);margin:0}
+.t{font:800 clamp(34px,5vw,46px)/1 Lexend,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.cm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cm div{border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.3;background:#ffffff24}.cm b{font:700 27px/1.15 Lexend,Arial,sans-serif;display:block}.cm .x{background:#b32b1b}
+.read{font-variant-numeric:tabular-nums;margin-top:10px}.read p{margin:.45em 0;line-height:1.4}table+.two,.calc+.two{margin-top:30px}
+.exam{background:var(--hi);padding:12px 16px;border-radius:8px;max-width:74ch;margin-block:12px}.exam b:first-child{display:block;font-size:15px}
+.eq{margin:8px 0;font-variant-numeric:tabular-nums;line-height:1.75}.eq strong{background:var(--hi);padding:2px 7px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.calc{border:2px solid var(--rule);border-radius:10px;padding:14px 18px;background:var(--bg);margin-block:16px}.calc h3{margin-top:.1em}
+.f{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-block:8px}.f label{font-size:15px;font-weight:600}.f input{display:block;width:104px;font-weight:400}.f .w input{width:min(330px,76vw)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:700;border-bottom:2px solid var(--ink)}
+.lake th,.lake td{border-color:#ffffff50}
+details{border-top:2px solid var(--rule)}details:last-of-type{border-bottom:2px solid var(--rule)}summary{cursor:pointer;font-weight:700;padding:12px 4px;min-height:44px}details>div{padding:0 4px 14px}
+pre{background:#0c2228;color:#e9f1f2;padding:16px;border-radius:8px;font:400 14px/1.6 "Source Code Pro",monospace;margin:0}pre i{color:#9dc3c9;font-style:normal}code{font-family:"Source Code Pro",monospace;font-size:.92em;overflow-wrap:anywhere}
+.todo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 26px}.todo a{color:var(--ink);text-decoration:none;border-top:2px solid var(--rule);padding:12px 0 14px;font-weight:700}.todo a:hover{color:var(--link)}.todo span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:7px 0;font-variant-numeric:tabular-nums}.bar i{display:block;height:20px;border-radius:4px;background:var(--mid);min-width:3px}.bar i.o{background:var(--fish)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.mini table{text-align:center;font-size:15.5px}.mini td{text-align:center;border:2px solid var(--bg);border-radius:6px;font-weight:700;padding:11px 4px;color:#fff;background:var(--mid)}.mini td.x{background:#b32b1b}.mini th{text-align:center;border:0;font-weight:600;padding:5px 4px;font-size:14.5px}
+.grid{display:inline-grid;gap:3px;font-variant-numeric:tabular-nums}.grid span{min-width:38px;height:32px;display:grid;place-items:center;border-radius:4px;font-size:14.5px;padding-inline:4px}.grid .y{background:var(--mid);color:#fff}.grid .n{background:#b32b1b;color:#fff}.grid .h{background:#d9a441;color:#1b1204}
+.fold{display:grid;grid-template-columns:4.6em repeat(5,minmax(0,1fr)) 3.6em;gap:4px;align-items:center;font-size:15px}.fold span{background:var(--mid);color:#fff;text-align:center;border-radius:4px;padding:6px 2px}.fold span.v{background:var(--fish);color:#1b1204;font-weight:700}
+.warn{border:2px solid var(--bad);border-radius:10px;padding:8px 18px 12px;margin-block:20px}
+.q{padding-block:16px;border-top:2px solid var(--rule)}.q p{font-weight:700;margin-top:0}.q button{display:block;width:100%;text-align:start;font-weight:400;margin:7px 0;line-height:1.35;padding-block:9px}
+.q button.ok{background:var(--lake);border-color:var(--lake);color:#fff;font-weight:700}.q button.no{border-color:var(--bad);text-decoration:line-through}.q button:disabled{cursor:default;opacity:1}
+text{font-family:"Source Sans 3",Arial,sans-serif}#lake{cursor:ns-resize;border-radius:10px}.grab{touch-action:none}
+@media(max-width:860px){.two,.hero .two{grid-template-columns:minmax(0,1fr)}.todo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:15px}th,td{padding:7px 5px}.mini{grid-template-columns:minmax(0,1fr)}.calc{padding:12px 13px}.f input{width:78px}.grid span{min-width:31px;height:29px;font-size:13px;padding-inline:2px}.fold{grid-template-columns:4.2em repeat(5,minmax(0,1fr)) 2.4em;font-size:13px}
+.stack thead{display:none}.stack tr{display:block;padding-block:9px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:1px 0}.stack td:first-child{font-weight:700}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body data-lesson="evaluation">
+<a class="skip" href="#main">Skip to the lesson</a>
+<header class="sb"><div class="sb-in">
+ <a class="sb-home" href="index.html"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="#0b57a4" d="M0 0h6v30H0z"/><path fill="#1c8294" d="M6 0h6v30H6z"/><path fill="#fbb91c" d="M12 0h6v30h-6z"/><path fill="#5b45e0" d="M18 0h6v30h-6z"/><path fill="#ff8a75" d="M24 0h6v30h-6z"/></svg>ML exam prep</a>
+ <button type="button" class="sb-btn sb-menu" aria-expanded="false" aria-controls="site-lessons">Lessons</button>
+ <div class="sb-links" id="site-lessons" role="navigation" aria-label="Lessons"><a href="svm.html">SVM</a><a href="model-evaluation.html" aria-current="page">Evaluation</a><a href="k-means.html">K-Means</a><a href="neural-networks.html">Neural networks</a><a href="ensembles.html">Ensembles</a></div>
+ <button type="button" class="sb-btn sb-theme">Dark mode</button>
+</div></header>
+
+<main id="main" tabindex="-1">
+<header class="band lake hero"><div class="in two">
+ <div>
+  <h1>Lower the net: more fish, more boots</h1>
+  <p>A classifier gives every item a score. Fish are the positives and boots are the negatives. The net catches every item with a score at or above the threshold, and calls it positive.</p>
+  <p>Drag the net or the slider. Each threshold is one point on the ROC curve.</p>
+  <div class="row" id="sets"></div>
+  <label for="thr">Threshold <span class="t">t = <span id="tv">0.50</span></span></label>
+  <div class="cm" id="hcm" aria-live="polite"></div>
+ </div>
+ <div><svg id="lake" role="img" aria-label="A lake with ten items placed by score, high scores near the surface. A net reaches down to the threshold."></svg>
+ <input type="range" id="thr" min="0" max="1" step="0.01" value="0.5" style="margin-top:6px">
+ <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;margin-top:6px"><svg id="hroc" role="img" aria-label="ROC curve for these ten items, with the current threshold marked."></svg>
+ <div class="read" id="hread"></div></div></div>
+</div></header>
+
+<nav class="band" style="padding-block:0" aria-label="Sections"><div class="scroll">
+<a href="#fit">Overfitting</a><a href="#noise">Noise</a><a href="#bv">Bias and variance</a><a href="#imb">Imbalance</a><a href="#cm">Confusion matrix</a><a href="#met">Metrics</a><a href="#roc">ROC and AUC</a><a href="#cv">Cross-validation</a><a href="#code">Code</a><a href="#prac">Practice</a><a href="#test">Quiz</a><a href="#sheet">Revision sheet</a></div></nav>
+
+<section class="band" id="start"><div class="in">
+ <h2>Eight calculations your slides work through</h2>
+ <p>Learn to do these on paper first. Each link goes to the worked example, and you can change its numbers.</p>
+ <div class="todo">
+  <a href="#met">Accuracy, precision, recall, F1<span>Part 2, slides 10 to 13</span></a><a href="#roc">TPR and FPR at a threshold<span>Part 2, slide 18</span></a><a href="#roc">AUC by counting pairs<span>Part 2, slide 20</span></a><a href="#bv">Bias, variance, expected error<span>Part 1, slide 20</span></a>
+  <a href="#imb">Class weights<span>Part 1, slide 29</span></a><a href="#imb">A SMOTE point<span>Part 1, slide 28</span></a><a href="#cv">Cross-validation mean and std<span>Part 2, slide 23</span></a><a href="#met">Macro and weighted averages<span>Part 2, slide 16</span></a></div>
+</div></section>
+
+<section class="band tint" id="fit"><div class="in">
+ <h2>Overfitting and underfitting</h2>
+ <div class="two"><div>
+  <p>Ali memorised last year's paper and scored 100% on it. Sara learned the concepts and scored 85%. On new questions, Ali drops and Sara stays near 85%. Hamza only skimmed the headings, so he is weak on both papers.</p>
+  <p>A model is the same. <b>Training error</b> is the mistakes on the old paper. <b>Test error</b> is the mistakes on new questions, and that is the one that matters after deployment.</p>
+  <div class="exam"><b>Write this</b>Generalisation is the ability to perform well on unseen data. Generalisation gap = test error − training error. A large gap is the signature of overfitting.</div></div>
+ <div><label for="deg"><b>Model complexity: polynomial degree <span id="dv">4</span></b></label><input type="range" id="deg" min="1" max="15" value="4">
+  <svg id="poly" role="img" aria-label="Thirty training points with the fitted curve for the chosen degree and the true curve."></svg><div id="pread" aria-live="polite" style="min-height:8.6em"></div></div></div>
+ <h3>Spot the difference</h3>
+ <table class="stack" id="spot"><thead><tr><th><span class="vh">Item</span></th><th>Underfitting (Hamza)</th><th>Good fit (Sara)</th><th>Overfitting (Ali)</th></tr></thead><tbody>
+ <tr><td>Training error</td><td>High</td><td>Low</td><td>Very low</td></tr><tr><td>Test error</td><td>High</td><td>Low</td><td>High</td></tr><tr><td>Gap</td><td>Small</td><td>Small</td><td>Large</td></tr>
+ <tr><td>What it learned</td><td>Not even the pattern</td><td>The pattern</td><td>The pattern and the noise</td></tr><tr><td>Bias and variance</td><td>High bias</td><td>Balanced</td><td>High variance</td></tr></tbody></table>
+ <div class="two"><div><h3>Fix underfitting: add capacity</h3><ul><li>Use a more flexible model: deeper tree, higher degree, RBF kernel</li><li>Add more informative features</li><li>Reduce regularisation (smaller λ)</li><li>Train longer, for iterative models such as neural networks</li></ul></div>
+ <div><h3>Fix overfitting: restrain the model</h3><ul><li>Get more training data</li><li>Limit complexity: <code>max_depth</code>, <code>min_samples_leaf</code>, pruning</li><li>Add L1 or L2 regularisation</li><li>Remove irrelevant or noisy features</li><li>Choose complexity with cross-validation, or use ensembles such as Random Forest</li></ul></div></div>
+ <p><b>The decision tree on slide 8.</b> At depth 6: train 0.877, test 0.839, gap 0.038. With no limit it grows to depth 27: train 1.000, test 0.751, gap 0.249. Stop where test accuracy peaks, not where training accuracy peaks.</p>
+</div></section>
+
+<section class="band" id="noise"><div class="in">
+ <h2>Noise is what an overfitted model memorises</h2>
+ <div class="exam"><b>Write this</b>Noise is random error or variation in the data that does not reflect the true underlying pattern.</div>
+ <table class="stack"><thead><tr><th>Type</th><th>What is wrong</th><th>Example</th></tr></thead><tbody>
+ <tr><td>Attribute (feature) noise</td><td>A feature value is wrong or imprecise</td><td>Age typed as 250</td></tr><tr><td>Class (label) noise</td><td>The target label is wrong</td><td>A spam email labelled "not spam"</td></tr><tr><td>Outliers</td><td>An extreme value, sometimes an error, sometimes real</td><td>A genuine fraudulent payment, so investigate before deleting</td></tr></tbody></table>
+ <div class="two"><div><h3>One wrong label changes the tree</h3>
+  <p>Slide 13 looks only at the Sunny days of PlayTennis. Humidity splits them perfectly. Then day 15 (Sunny, Hot, Normal) is added with the wrong label, No.</p>
+  <details><summary>Show the information gain</summary><div>
+  <p><b>Before:</b> 2 Yes, 3 No, so entropy = 0.971. Humidity makes both branches pure.</p><p class="eq">Gain(Humidity) = 0.971 − 0 = <strong>0.971</strong></p>
+  <p><b>After D15:</b> 2 Yes, 4 No, so entropy = 0.918.</p>
+  <p class="eq">Humidity: High has 3 No (entropy 0). Normal has 2 Yes, 1 No (entropy 0.918).<br>Gain = 0.918 − (3/6)(0) − (3/6)(0.918) = <strong>0.459</strong></p>
+  <p class="eq">Temperature: Hot has 3 No (0). Mild has 1 Yes, 1 No (1). Cool has 1 Yes (0).<br>Gain = 0.918 − (2/6)(1) = <strong>0.585</strong></p>
+  <p>Temperature now wins, so ID3 builds a deeper and less general branch because of one error.</p></div></details></div>
+ <div><h3>Flexible models chase noisy points</h3><p>On slide 14, 12 training labels were flipped. With k = 1, k-NN builds an island around each wrong point.</p>
+  <div class="bar"><span>k = 1, train</span><i style="width:100%"></i><b>1.000</b></div><div class="bar"><span>k = 1, test</span><i class="o" style="width:77.4%"></i><b>0.774</b></div><div class="bar"><span>k = 15, train</span><i style="width:81.2%"></i><b>0.812</b></div><div class="bar"><span>k = 15, test</span><i class="o" style="width:88.6%"></i><b>0.886</b></div>
+  <p>k = 15 is worse on training data and better on new data, because a vote of 15 neighbours outweighs one wrong label.</p></div></div>
+ <h3>Four ways to handle noise</h3>
+ <ul><li><b>Clean the data:</b> check ranges and types, fix entry errors, re-check doubtful labels.</li><li><b>Limit complexity:</b> prune trees, set <code>max_depth</code>, use a larger k in k-NN.</li><li><b>Regularise:</b> L1 and L2 penalties discourage the extreme weights that chase noise.</li><li><b>Validate and average:</b> choose complexity by cross-validation. Ensembles average noise away.</li></ul>
+</div></section>
+
+<section class="band tint" id="bv"><div class="in">
+ <h2>Bias is a wrong aim. Variance is an unsteady hand.</h2>
+ <div class="two"><div><p>Train the same algorithm on many different training sets, and mark each prediction as a dot on a target. The centre is the true value.</p>
+  <p><b>Bias</b> is how far the average dot is from the centre. It comes from assumptions that are too simple. <b>Variance</b> is how widely the dots scatter when the training set changes.</p>
+  <div class="exam"><b>Write this</b>Bias is the systematic error from overly simple assumptions. Variance is the sensitivity of the model to the particular training sample. High bias causes underfitting and high variance causes overfitting.</div></div>
+  <svg id="targ" viewBox="0 0 520 300" role="img" aria-label="Four targets showing low and high bias with low and high variance."></svg></div>
+ <div class="exam" style="max-width:none"><b>The decomposition (slide 19)</b>Expected test error = Variance + Bias² + Var(ε). &nbsp; In symbols: E[(y₀ − ŷ₀)²] = Var(ŷ₀) + [Bias(ŷ₀)]² + Var(ε). &nbsp; Var(ε) is the irreducible error: noise in y itself that no model can remove.</div>
+ <div class="calc"><h3>Worked example: is zero bias always better?</h3>
+  <div class="row"><button data-bv="A">Model A (simple)</button><button data-bv="B">Model B (flexible)</button></div>
+  <div class="f"><label class="w">Predictions from different training sets<input type="text" id="bp" autocomplete="off"></label><label>True value<input type="text" id="bf" autocomplete="off"></label><label>Var(ε)<input type="text" id="be" autocomplete="off"></label></div>
+  <div id="bout"></div><p>Model A gives 1.27 and Model B gives 2.15. B has no bias, but its variance costs more than A's bias. That is the trade-off.</p></div>
+ <div class="two"><div><h3>The trade-off curve</h3><svg id="trade" role="img" aria-label="Bias squared falls, variance rises and total error is U-shaped with its minimum at degree 3."></svg><p class="note">Redrawn from slide 21. Total error is lowest at degree 3 (0.103). It never goes below the noise floor of 0.09.</p></div>
+ <div><h3>Every algorithm has a complexity knob</h3><table><thead><tr><th>Turn this up</th><th>Bias</th><th>Variance</th></tr></thead><tbody id="knob"></tbody></table></div></div>
+ <h3>L1 and L2 regularisation</h3>
+ <p>These lines are highlighted in yellow in your file (slides 10 and 15), so expect a question. An overfitted model often needs extreme weights to bend through noisy points. Regularisation adds a cost for large weights, so the model keeps a large weight only when it reduces the error enough.</p>
+ <table class="stack"><thead><tr><th><span class="vh">Item</span></th><th>L1 (Lasso)</th><th>L2 (Ridge)</th></tr></thead><tbody><tr><td>Penalty added to the loss</td><td>λ × sum of |w|</td><td>λ × sum of w²</td></tr><tr><td>For w = (3, −4, 0)</td><td>3 + 4 + 0 = 7</td><td>9 + 16 + 0 = 25</td></tr><tr><td>Effect on weights</td><td>Can make some exactly 0</td><td>Makes all smaller, rarely exactly 0</td></tr><tr><td>Use it when</td><td>You suspect many features are useless, because it also selects features</td><td>Most features matter a little</td></tr></tbody></table>
+ <p class="note">Beyond the slides: the penalty formulas and this comparison. The slides give only the effect: a larger λ raises bias and lowers variance.</p>
+</div></section>
+
+<section class="band" id="imb"><div class="in">
+ <h2>With a rare class, doing nothing looks accurate</h2>
+ <div class="two"><div><p>The Telco churn data has 7,043 customers and 1,869 churned. A model that always says "No churn" is right for the other 5,174.</p><p class="eq">Accuracy = 5,174 / 7,043 = <strong>73.5%</strong>, and it catches <strong>0 churners</strong></p>
+  <p>In the AUC slides it is worse: 990 legitimate and 10 fraud gives 99% accuracy with 0 of 10 frauds caught.</p></div>
+ <div><h3>Why imbalance hurts learning</h3><ul><li><b>The majority dominates the loss.</b> Algorithms minimise total error, so ignoring the minority is almost free.</li><li><b>Too few minority examples.</b> Their pattern is hard to learn and easy to confuse with noise.</li><li><b>Accuracy hides the failure.</b> Use recall, precision and F1.</li></ul></div></div>
+ <h3>The toolbox has three levels</h3>
+ <table class="stack"><thead><tr><th>Level</th><th>Idea</th><th>Methods</th></tr></thead><tbody><tr><td>Data</td><td>Rebalance the training set</td><td>Undersampling, oversampling, SMOTE, collecting more minority data</td></tr><tr><td>Algorithm</td><td>Make minority errors cost more</td><td><code>class_weight="balanced"</code>, cost-sensitive learning</td></tr><tr><td>Decision</td><td>Change how we decide and judge</td><td>Move the threshold (0.5 to 0.3), evaluate with precision, recall, F1, PR and ROC curves</td></tr></tbody></table>
+ <h3>Resampling 900 "No" and 100 "Yes"</h3>
+ <table class="stack"><thead><tr><th>Method</th><th>Rows after</th><th>Advantage</th><th>Disadvantage</th></tr></thead><tbody><tr><td>Undersample</td><td>100 and 100</td><td>Fast and balanced</td><td>Discards 800 majority rows, so information is lost</td></tr><tr><td>Oversample</td><td>900 and 900</td><td>No data thrown away</td><td>800 exact copies that the model may memorise</td></tr><tr><td>SMOTE</td><td>900 and 900</td><td>New, varied minority points</td><td>Can create unrealistic points where classes overlap</td></tr></tbody></table>
+ <div class="two"><div class="calc"><h3>Class weights</h3><p class="eq">w<sub>c</sub> = n_samples / (n_classes × n<sub>c</sub>)</p><div class="f"><label>"No" rows<input type="text" id="wn" value="900" autocomplete="off"></label><label>"Yes" rows<input type="text" id="wy" value="100" autocomplete="off"></label></div><div id="wout"></div></div>
+ <div class="calc"><h3>A SMOTE point</h3><p class="eq">x_new = x + λ (x_nn − x), with λ random from 0 to 1</p><div class="f"><label>x<input type="text" id="sx" value="2, 3" autocomplete="off"></label><label>Neighbour<input type="text" id="sn" value="4, 5" autocomplete="off"></label><label>λ<input type="text" id="sl" value="0.25" autocomplete="off"></label></div><div id="sout"></div></div></div>
+ <p><b>SMOTE in four steps:</b> pick a minority example x, find its k nearest minority neighbours (k = 5 by default), choose one at random, and create a new point on the line between them.</p>
+ <div class="exam"><b>The golden rule</b>Resample the training data only, after the train/test split. The test set must keep the real class ratio, because it stands for the real world.</div>
+</div></section>
+
+<section class="band tint" id="cm"><div class="in">
+ <h2>The confusion matrix comes before every metric</h2>
+ <div class="two"><div><p><b>Memory trick.</b> The second word is what the model said. The first word says whether that was right.</p><ul><li><b>TP:</b> said positive, and right. A hit.</li><li><b>FP:</b> said positive, but wrong. A false alarm, or <b>Type I error</b>.</li><li><b>FN:</b> said negative, but wrong. A miss, or <b>Type II error</b>.</li><li><b>TN:</b> said negative, and right. A correct rejection.</li></ul></div>
+ <div><table class="stack"><thead><tr><th>Application</th><th>FP means</th><th>FN means</th><th>Worse</th></tr></thead><tbody><tr><td>Spam filter</td><td>Real email goes to spam</td><td>Spam reaches the inbox</td><td><b>FP</b></td></tr><tr><td>Cancer screening</td><td>Healthy person gets more tests</td><td>A cancer is missed</td><td><b>FN</b></td></tr><tr><td>Churn</td><td>Offer sent to a loyal customer</td><td>Churner leaves unnoticed</td><td><b>FN</b>, usually</td></tr><tr><td>Fraud</td><td>Genuine payment blocked</td><td>Fraud goes through</td><td><b>FN</b>, usually</td></tr></tbody></table></div></div>
+ <h3>Your files use three different layouts</h3>
+ <p>This is the easiest place to lose marks. Read the row and column labels first, then find TP: it is where actual positive meets predicted positive.</p>
+ <div class="mini" id="lay"></div>
+ <p>In scikit-learn, unpack it safely with <code>tn, fp, fn, tp = cm.ravel()</code>. Model A prints as <code>[[790 10] [140 60]]</code>.</p>
+</div></section>
+
+<section class="band" id="met"><div class="in">
+ <h2>Precision is purity. Recall is coverage.</h2>
+ <div class="two"><div><p>The slides use a lake with 10 fish. A small net brings up 6 fish and 2 boots. A huge net brings up all 10 fish and 20 boots.</p><p class="eq">Small net: precision 6/8 = <b>0.75</b>, recall 6/10 = <b>0.60</b><br>Huge net: precision 10/30 = <b>0.33</b>, recall 10/10 = <b>1.00</b></p><p>Precision asks how much of the catch is fish. Recall asks how much of the lake's fish you caught. Raising one usually lowers the other.</p></div>
+ <div><h3>Which one to favour</h3><ul><li><b>False alarms are expensive: precision.</b> Spam filtering, removing accounts, recommending a costly medical procedure.</li><li><b>Misses are expensive: recall.</b> Disease screening, fraud, churn, safety faults.</li><li><b>Both matter, or classes are imbalanced: F1.</b></li></ul></div></div>
+ <div class="calc"><h3>Every metric from four numbers</h3><div class="row" id="mp"></div>
+  <div class="f"><label>TP<input type="text" id="m0" autocomplete="off"></label><label>FN<input type="text" id="m1" autocomplete="off"></label><label>FP<input type="text" id="m2" autocomplete="off"></label><label>TN<input type="text" id="m3" autocomplete="off"></label></div><div id="mout"></div></div>
+ <h3>Why the manager was wrong</h3>
+ <p>Model A has 85% accuracy and Model B has 80%, on 1,000 customers with 200 churners. A misses 140 churners and B misses 30. Suppose a lost customer costs Rs 10,000 and an unneeded offer costs Rs 1,000.</p>
+ <p class="eq">A: 140 × 10,000 + 10 × 1,000 = <strong>Rs 1,410,000</strong><br>B: 30 × 10,000 + 170 × 1,000 = <strong>Rs 470,000</strong></p>
+ <div class="exam"><b>Write this</b>A higher accuracy does not mean a better model. The metric must match the cost of each error. For churn, false negatives cost more, so Model B is better because its recall (0.850) and F1 (0.630) are higher.</div>
+ <details><summary>Why does F1 use the harmonic mean?</summary><div><p>A lazy model predicts positive once and is right, but there are 100 positives. Precision = 1.00 and recall = 0.01. The ordinary mean is 0.505, which looks acceptable. F1 = 0.02 / 1.01 = 0.020, which shows that the model is useless. The harmonic mean is high only when both values are high.</p></div></details>
+ <details><summary>What is F-beta?</summary><div><p class="eq">Fβ = (1 + β²) × P × R / (β² × P + R)</p><p>β = 2 weights recall more, for example in screening. β = 0.5 weights precision more. β = 1 gives F1.</p></div></details>
+ <h3>More than two classes: macro and weighted</h3>
+ <div class="two"><div><p>Slide 16 routes 100 complaints. Read precision down a column and recall along a row.</p><table><thead><tr><th>Actual</th><th>Billing</th><th>Technical</th><th>Fraud</th></tr></thead><tbody><tr><td>Billing</td><td><b>54</b></td><td>4</td><td>2</td></tr><tr><td>Technical</td><td>6</td><td><b>21</b></td><td>3</td></tr><tr><td>Fraud</td><td>2</td><td>3</td><td><b>5</b></td></tr></tbody></table>
+  <p class="eq">Billing precision = 54 / (54 + 6 + 2) = <b>0.871</b><br>Billing recall = 54 / (54 + 4 + 2) = <b>0.900</b></p></div>
+ <div><p class="eq">Recalls: 0.900, 0.700, 0.500. Support: 60, 30, 10.<br>Macro = (0.900 + 0.700 + 0.500) / 3 = <strong>0.700</strong><br>Weighted = 0.6×0.900 + 0.3×0.700 + 0.1×0.500 = <strong>0.800</strong></p><p><b>Macro</b> counts each class equally, so it exposes a weak rare class. <b>Weighted</b> counts each class by its support. Weighted recall always equals accuracy.</p></div></div>
+</div></section>
+
+<section class="band tint" id="roc"><div class="in">
+ <h2>ROC shows every threshold. AUC sums it up.</h2>
+ <div class="two"><div><p>Models output scores, not Yes or No. The threshold turns a score into a label. Changing it changes the confusion matrix, so one matrix describes one threshold only. The ROC curve plots all of them.</p>
+ <ul><li><b>y-axis, TPR (recall)</b> = TP / (TP + FN). Of all real positives, how many did we find? Maximise it.</li><li><b>x-axis, FPR</b> = FP / (FP + TN) = 1 − specificity. Of all real negatives, how many did we flag? Minimise it.</li><li><b>(0, 0)</b>: everything called negative. <b>(1, 1)</b>: everything called positive.</li><li><b>Top-left corner</b>: perfect. <b>Diagonal</b>: random guessing.</li></ul></div>
+ <div><div class="exam" style="margin-top:0"><b>Write this</b>The ROC curve plots TPR against FPR across all classification thresholds. AUC is the area under it. It equals the probability that the model gives a randomly chosen positive a higher score than a randomly chosen negative.</div><p>Each rate uses one actual class only, so the class ratio cannot inflate it. The 99% "all legitimate" model has TPR = 0/10 = 0 and AUC 0.50.</p></div></div>
+ <div class="calc"><h3>Draw the ROC and find the AUC</h3><div class="row" id="rp"></div>
+  <div class="f"><label class="w">Scores of actual positives<input type="text" id="rpos" autocomplete="off"></label><label class="w">Scores of actual negatives<input type="text" id="rneg" autocomplete="off"></label></div>
+  <div class="two" style="margin-top:14px"><div><p><b>1. Use each score as the threshold, highest first.</b> A positive moves the curve up. A negative moves it right.</p><div class="scroll"><table id="rt"></table></div></div>
+  <div><p><b>2. Join the points.</b></p><svg id="rsvg" role="img" aria-label="ROC curve for the entered scores"></svg></div></div>
+  <p><b>3. AUC by counting pairs.</b> Write 1 when the positive scores higher than the negative.</p><div class="scroll" id="rgrid"></div><div id="rauc"></div></div>
+ <div class="two"><div><h3>Reading an AUC</h3><p>1.0 is a perfect ranking and 0.5 is random. Your two AUC files name the range between differently: the visual file calls 0.7 to 0.8 acceptable, 0.8 to 0.9 excellent, and above 0.9 outstanding. The lecture calls 0.75 acceptable and 0.95 excellent. Give the number first, then the word.</p>
+  <h3>Give it probabilities, not labels</h3><p><code>roc_auc_score(y_test, model.predict_proba(X_test)[:, 1])</code></p><p>With hard 0/1 labels, only one threshold is left. On the churn example the result would fall from 0.875 to 0.708.</p></div>
+ <div><h3>When ROC looks too good</h3><p>Take 100,000 transactions with 100 frauds, TPR 0.90 and FPR 0.01. The ROC point is almost perfect. Now count the alerts.</p><p class="eq">Real frauds caught = 0.90 × 100 = 90<br>False alarms = 0.01 × 99,900 = 999<br>Precision = 90 / (90 + 999) = <strong>8.3%</strong></p><p>The huge negative class makes FPR tiny. With severe imbalance, check the <b>precision–recall curve</b> (average precision).</p></div></div>
+ <div class="warn"><h3 style="margin-top:.4em">Careful with two pages of the AUC-ROC lecture</h3><ul><li><b>Page 5</b> labels both columns "Actual Positives" in one matrix and "Actual Negatives" in the other. The formulas below them are right: TPR uses TP and FN, FPR uses FP and TN.</li><li><b>Page 6</b> draws the thresholds 0.1, 0.5 and 0.9 as lines on the weight axis. A threshold applies to the predicted probability, on the vertical axis.</li></ul></div>
+</div></section>
+
+<section class="band" id="cv"><div class="in">
+ <h2>One split is one opinion. Use a panel.</h2>
+ <div class="two"><div><p>Slide 22 trains the same tree on the same 500 rows and changes only the random split. Accuracy goes from 0.68 to 0.83. If you report one of these, part of the number is luck.</p><p>In k-fold cross-validation, first put the test set aside. Split the rest into k folds. Each round trains on k − 1 folds and validates on the last one, so every training row is used for validation exactly once.</p>
+  <div class="exam"><b>Write this</b>Cross-validation gives a more reliable estimate of generalisation performance than a single split, because it averages the score over k different validation folds. Report the mean ± standard deviation.</div></div>
+ <div><div class="fold" id="folds"></div><p class="note">Orange is the validation fold. The 20% test set is held out and used once, at the very end.</p></div></div>
+ <div class="calc"><h3>Mean and standard deviation</h3><div class="f"><label class="w">Fold scores<input type="text" id="cs" value="0.82, 0.79, 0.85, 0.80, 0.84" autocomplete="off"></label></div><div id="cout"></div><p class="note">The slide divides by k, which is what NumPy's <code>scores.std()</code> does. Dividing by k − 1 would give 0.025 for the slide's scores.</p></div>
+ <h3>Choosing the split</h3>
+ <table class="stack"><thead><tr><th>Type</th><th>How it works</th><th>Use it for</th></tr></thead><tbody><tr><td>Stratified k-fold</td><td>Every fold keeps the original class ratio</td><td>Classification, and always with imbalance. It is the default for classifiers in <code>cross_val_score</code></td></tr><tr><td>Leave-one-out (LOOCV)</td><td>k = n, so each row is the validation set once</td><td>Very small datasets. It is expensive for large n</td></tr><tr><td>TimeSeriesSplit</td><td>Train on the past, validate on the future</td><td>Time-ordered data. Never shuffle it</td></tr><tr><td>How many folds?</td><td>k = 5 or k = 10</td><td>A good balance of bias, variance and computing cost</td></tr></tbody></table>
+ <h3>Data leakage: the most common fatal error</h3>
+ <p>Anything that learns from data, such as a scaler, SMOTE or feature selection, must be fitted inside each training fold. Otherwise the validation fold has already influenced training.</p>
+ <div class="bar"><span>SMOTE first</span><i class="o" style="width:92.3%"></i><b>0.92</b></div><div class="bar"><span>SMOTE inside</span><i style="width:60.5%"></i><b>0.61</b></div>
+ <p class="note">F1 from a test on synthetic data: 1,000 rows, about 10% positive, Random Forest, 5 folds. The 0.92 is false: near-copies of the same rows landed in both training and validation folds, and the folds no longer had the real class ratio.</p>
+</div></section>
+
+<section class="band tint" id="code"><div class="in">
+ <h2>The code on slide 25, and why each line is there</h2>
+ <div class="two"><pre tabindex="0" role="group" aria-label="Python code">from imblearn.pipeline import Pipeline
+from imblearn.over_sampling import SMOTE
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import (StratifiedKFold,
+                                     cross_val_score)
+
+<i># steps run in order inside each training fold</i>
+pipe = Pipeline([
+    ("scale", StandardScaler()),
+    ("smote", SMOTE(random_state=42)),
+    ("clf",   LogisticRegression(max_iter=1000))])
+
+<i># 5 folds, each with the same class ratio</i>
+cv = StratifiedKFold(n_splits=5, shuffle=True,
+                     random_state=42)
+
+<i># one F1 score per fold</i>
+scores = cross_val_score(pipe, X_train, y_train,
+                         cv=cv, scoring="f1")
+print(f"F1: {scores.mean():.3f} ± {scores.std():.3f}")</pre>
+ <div><ul style="margin-top:0"><li><b>Pipeline</b> refits the scaler and SMOTE on each training fold, so nothing leaks.</li><li><b>imblearn's Pipeline</b>, not sklearn's, because SMOTE must run only during fit and never on the validation fold.</li><li><b>X_train only.</b> The test set was split off first and is used once at the end.</li><li><b>scoring="f1"</b> because accuracy misleads with imbalance.</li></ul>
+ <h3>Traps to remember</h3><ul><li><code>confusion_matrix</code> gives <code>[[TN, FP], [FN, TP]]</code> for labels 0 and 1.</li><li><code>roc_auc_score</code> needs <code>predict_proba(X)[:, 1]</code>.</li><li><code>precision_score</code>, <code>recall_score</code> and <code>f1_score</code> treat class 1 as positive by default.</li><li><code>classification_report(..., digits=3)</code> prints per-class, macro and weighted results.</li><li><code>cross_validate</code> takes several metrics at once.</li></ul></div></div>
+</div></section>
+
+<section class="band" id="prac"><div class="in">
+ <h2>Practice until each type is automatic</h2>
+ <p>Choose a type, solve it on paper, then check. Every new question has new numbers. Three decimal places are enough, and fractions such as 3/5 work too.</p>
+ <div class="row" id="ptype" role="group" aria-label="Question type"></div>
+ <div class="calc"><div id="pq"></div><div class="f" id="pf"></div><div class="row"><button class="go" id="pchk">Check</button><button id="pnew">New question</button></div><p id="pfb" aria-live="polite" style="min-height:1.6em"></p><details id="pd"><summary>Show the working</summary><div id="pw"></div></details></div>
+</div></section>
+
+<section class="band tint" id="test"><div class="in">
+ <h2>Quiz</h2><p><b id="score">0 of 14 answered</b></p><div class="two"><div id="q1"></div><div id="q2"></div></div>
+ <h3>Why, how and what-if questions</h3><p>Answer aloud first, then compare your wording.</p>
+ <details><summary>Training accuracy is 99% and test accuracy is 72%. What is happening, and what would you do?</summary><div><p>The model is overfitting: the generalisation gap is 27 points, so it has high variance. To fix it, limit its complexity, add regularisation, collect more training data, and choose the complexity by cross-validation.</p></div></details>
+ <details><summary>Why is an unbiased model not always the best one?</summary><div><p>Expected error is variance plus squared bias plus irreducible error. A flexible model can remove bias but gain more variance than it saved. In the slide example the unbiased model has error 2.15 and the biased one 1.27.</p></div></details>
+ <details><summary>How can more training data help, and what can it not fix?</summary><div><p>More data lowers variance, because the model depends less on any one sample. Bias stays about the same, because a model that is too simple cannot represent the pattern however many rows it sees. It cannot remove irreducible error either.</p></div></details>
+ <details><summary>What if you apply SMOTE before the train/test split?</summary><div><p>Synthetic points are made from rows that later land in the test set, so information leaks into training. The test set also loses its real class ratio. The score becomes optimistic and will not hold in deployment.</p></div></details>
+ <details><summary>What happens to precision and recall when the threshold goes down?</summary><div><p>More items are predicted positive. Recall rises or stays the same, because no true positive is lost. Precision usually falls, because more false positives enter. In the churn example, moving from 0.5 to 0.3 raises recall from 0.750 to 1.000 and lowers precision from 0.600 to 0.500.</p></div></details>
+ <details><summary>Why can ROC mislead when positives are very rare?</summary><div><p>FPR divides by the number of negatives. When that number is huge, thousands of false alarms still give a small FPR. Precision compares false alarms with true positives directly, so the precision–recall curve shows the problem.</p></div></details>
+ <details><summary>What if a model has an AUC of 0.3?</summary><div><p>Beyond the slides: it ranks worse than random, so it usually gives negatives higher scores than positives. Reversing its scores would give an AUC of 0.7. It often means the labels or classes were swapped.</p></div></details>
+ <details><summary>Why must the test set be used only once?</summary><div><p>Each time you choose a model by its test score, you fit your choices to that test set. It is then no longer unseen, and its score becomes optimistic. Use cross-validation for choices and the test set for the final report.</p></div></details>
+ <details><summary>Why prefer class weights over oversampling?</summary><div><p>Class weights change the cost of errors, not the data. No rows are added or removed, so there are no duplicates to memorise and nothing to leak. With 900 and 100 rows, one missed "Yes" costs as much as nine "No" errors.</p></div></details>
+ <details><summary>Two models both have F1 = 0.80. Are they equally good?</summary><div><p>Not necessarily. One may have high precision and lower recall, and the other the reverse. Compare the confusion matrices and choose by which error costs more in the application.</p></div></details>
+</div></section>
+
+<section class="band lake" id="sheet"><div class="in"><h2>Revision sheet</h2><div class="two">
+ <div><h3>Formulas</h3><table><tbody id="fs"></tbody></table></div><div><h3>Swap everyday words for exam terms</h3><table><tbody id="ws"></tbody></table></div></div></div></section>
+</main>
+
+<footer class="sf"><div class="sf-in"><a href="svm.html">Previous: SVM and TF-IDF</a><a href="k-means.html">Next: K-Means clustering</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),neg=s=>String(s).replace(/-/g,'−'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const f3=x=>Number.isFinite(x)?neg((Math.abs(x)<5e-10?0:x).toFixed(3)):'undefined',fx=(x,d=4)=>neg(+(Math.round((x+Number.EPSILON)*10**d)/10**d||0));
+const nums=s=>s.replace(/[−–]/g,'-').split(/[\s,;]+/).filter(Boolean).map(Number),one=s=>{s=s.trim().replace(/[−–]/g,'-').replace(/,(?=\d)/g,'.');let m=s.match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);if(m)return m[1]/m[2];m=s.match(/^(-?[\d.]+)\s*%$/);return m?m[1]/100:s===''?NaN:Number(s)};
+const eq=a=>`<p class="eq">${a.join('<br>')}</p>`,sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>sum(a)/a.length,frac=(a,b)=>`${a} / ${b} = <b>${f3(a/b)}</b>`,hl=s=>`<strong>${s}</strong>`,pr=x=>x<0?`(${fx(x)})`:fx(x);
+
+/* ---------- data from the slides ---------- */
+const DS=[{n:'Churn, Part 2 slide 18',p:[.95,.85,.70,.45],q:[.78,.60,.40,.30,.20,.10]},{n:'Fraud, AUC visual page 5',p:[.95,.85,.70,.55,.30],q:[.80,.50,.40,.20,.10]}];
+const cmAt=(d,t)=>{const TP=d.p.filter(s=>s>=t-1e-9).length,FP=d.q.filter(s=>s>=t-1e-9).length;return{TP,FP,FN:d.p.length-TP,TN:d.q.length-FP}};
+const path=d=>[Infinity,...[...new Set([...d.p,...d.q])].sort((a,b)=>b-a)].map(t=>{const c=cmAt(d,t);return{t,...c,x:c.FP/d.q.length,y:c.TP/d.p.length}});
+const auc=d=>{let s=0;for(const a of d.p)for(const b of d.q)s+=a>b?1:a===b?.5:0;return s};
+
+function rocPlot(svg,d,t,on){const W=svg.clientWidth||300,L=44,B=42,S=Math.min(W-L-12,330),H=S+B+12,X=v=>L+v*S,Y=v=>12+S-v*S,P=path(d),c=on?'#fff':'var(--ink)',s2=on?'#ffffffb0':'var(--soft)';
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ let s=`<path d="M${X(0)} ${Y(0)}${P.map(p=>`L${X(p.x)} ${Y(p.y)}`).join('')}L${X(1)} ${Y(0)}Z" fill="var(--fish)" opacity=".2"/><path d="M${X(0)} ${Y(1)}V${Y(0)}H${X(1)}" fill="none" stroke="${s2}" stroke-width="1.5"/><path d="M${X(0)} ${Y(0)}L${X(1)} ${Y(1)}" stroke="${s2}" stroke-width="1.5" stroke-dasharray="6 5"/><path d="M${P.map(p=>`${X(p.x)} ${Y(p.y)}`).join('L')}" fill="none" stroke="var(--fish)" stroke-width="4" stroke-linejoin="round"/>`;
+ for(const v of[0,.5,1])s+=`<text x="${X(v)}" y="${Y(0)+17}" text-anchor="middle" font-size="13" fill="${s2}">${v}</text><text x="${L-7}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="${s2}">${v}</text>`;
+ s+=`<text x="${X(.5)}" y="${Y(0)+35}" text-anchor="middle" font-size="14" fill="${c}">False positive rate</text><text transform="translate(13 ${Y(.5)}) rotate(-90)" text-anchor="middle" font-size="14" fill="${c}">True positive rate</text><text x="${X(.97)}" y="${Y(.1)}" text-anchor="end" font-size="16" font-weight="700" fill="${c}">AUC = ${f3(auc(d)/d.p.length/d.q.length)}</text>`;
+ if(t!=null){const k=cmAt(d,t),x=X(k.FP/d.q.length),y=Y(k.TP/d.p.length);s+=`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#073a48" stroke-width="4"/>`}
+ svg.innerHTML=s}
+
+/* ---------- lake ---------- */
+let set=0,thr=.5,LG;const PM=[3,7,1,5,9,0,6,2,8,4];
+const fish=(x,y,r)=>`<path d="M${x-r*.75} ${y}L${x-r*1.65} ${y-r*.72}Q${x-r*1.3} ${y} ${x-r*1.65} ${y+r*.72}Z" fill="#e2700a"/><path d="M${x-r*1.05} ${y}Q${x} ${y-r*1.25} ${x+r*1.2} ${y}Q${x} ${y+r*1.25} ${x-r*1.05} ${y}Z" fill="var(--fish)"/><path d="M${x-r*1.05} ${y}Q${x} ${y+r*1.25} ${x+r*1.2} ${y}Q${x} ${y+r*.45} ${x-r*1.05} ${y}Z" fill="#d9690a"/><circle cx="${x+r*.62}" cy="${y-r*.18}" r="${r*.15}" fill="#1b1204"/>`;
+const boot=(x,y,r)=>`<path d="M${x-r*.75} ${y-r}H${x+r*.1}V${y+r*.05}Q${x+r*1.15} ${y+r*.1} ${x+r*1.15} ${y+r*.72}H${x-r*.75}Z" fill="#cdb28d"/><path d="M${x-r*.75} ${y-r}H${x-r*.4}V${y+r*.72}H${x-r*.75}Z" fill="#a98d69"/><rect x="${x-r*.85}" y="${y+r*.66}" width="${r*2.05}" height="${r*.3}" fill="#4a3826"/><rect x="${x-r*.85}" y="${y-r*1.1}" width="${r*1.05}" height="${r*.28}" fill="#e6d3b5"/>`;
+function lake(){const svg=$('lake'),W=svg.clientWidth||600,H=Math.max(330,Math.min(430,W*.62)),top=62,bot=H-22,Y=v=>top+16+(1-v)*(bot-top-28),d=DS[set],c=cmAt(d,thr),y=Y(thr),L=46,R=Math.max(10,Math.min(16,W/42));LG={Y0:Y(0),Y1:Y(1)};
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ let s=`<defs><linearGradient id="wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b98ad"/><stop offset="1" stop-color="#06303c"/></linearGradient><pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 8L8 0L16 8L8 16Z" fill="none" stroke="#fff" stroke-opacity=".3"/></pattern></defs><rect width="${W}" height="${H}" fill="var(--sky)"/><rect y="${top}" width="${W}" height="${H-top}" fill="url(#wg)"/><path d="M0 ${H}V${H-12}Q${W*.25} ${H-26} ${W*.5} ${H-11}T${W} ${H-15}V${H}Z" fill="#04222b"/>`;
+ const x0=L,x1=W-10;s+=`<path d="M${x0} ${top}V${y-8}Q${x0} ${y} ${x0+8} ${y}H${x1-8}Q${x1} ${y} ${x1} ${y-8}V${top}Z" fill="#ffffff1a"/><path d="M${x0} ${top}V${y-8}Q${x0} ${y} ${x0+8} ${y}H${x1-8}Q${x1} ${y} ${x1} ${y-8}V${top}Z" fill="url(#mesh)" stroke="#fff" stroke-width="3"/>`;
+ const bx=W*.5;s+=`<path d="M${bx-62} ${top-20}H${bx+62}L${bx+44} ${top+6}H${bx-46}Z" fill="#b32b1b"/><path d="M${bx-55} ${top-10}H${bx+55}L${bx+44} ${top+6}H${bx-46}Z" fill="#8b1f12"/><path d="M${bx-6} ${top-20}V${top-54}L${bx+26} ${top-42}L${bx-6} ${top-31}" fill="#fff" stroke="#4a3826" stroke-width="3" stroke-linejoin="round"/><path d="M0 ${top}Q${W/8} ${top-6} ${W/4} ${top}T${W/2} ${top}T${W*.75} ${top}T${W} ${top}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.5"/>`;
+ for(const v of[1,.75,.5,.25,0])s+=`<text x="${L-9}" y="${Y(v)+4}" text-anchor="end" font-size="13.5" fill="#fff">${v}</text>`;
+ const all=[...d.p.map(v=>[v,1]),...d.q.map(v=>[v,0])].sort((a,b)=>b[0]-a[0]);
+ all.forEach(([v,k],i)=>{const X=L+18+(PM[i]+.5)/10*(W-L-32),yy=Y(v),got=v>=thr-1e-9,bad=got!==!!k,tag=got?(k?'TP':'FP'):(k?'FN':'TN');s+=(bad?`<circle cx="${X}" cy="${yy}" r="${R*1.75}" fill="#b32b1b" fill-opacity=".55" stroke="#ff9d8f" stroke-width="2.5"/>`:'')+(k?fish(X,yy,R):boot(X,yy,R));
+  s+=`<text x="${X}" y="${yy+R*1.75+(bad?12:6)}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" stroke="#073a48" stroke-width="3" paint-order="stroke">${v.toFixed(2)} ${tag}</text>`});
+ s+=`<rect x="${(L+W-10)/2-30}" y="${y-7}" width="60" height="14" rx="7" fill="#fff"/><path d="M${(L+W-10)/2-12} ${y-2}h24m-24 4h24" stroke="#073a48" stroke-width="1.5"/>`;
+ /* the touch strip stays in the page while the picture redraws, so a drag is not cut off */
+ if(!svg.lastElementChild)svg.innerHTML='<g></g><rect class="grab" x="0" height="52" fill="transparent"/>';
+ svg.firstElementChild.innerHTML=s;svg.lastElementChild.setAttribute('y',y-26);svg.lastElementChild.setAttribute('width',W);$('tv').textContent=thr.toFixed(2);const n=d.p.length,m=d.q.length;
+ $('hcm').innerHTML=`<div><b>${c.TP}</b>TP, fish caught</div><div class="${c.FN?'x':''}"><b>${c.FN}</b>FN, fish missed</div><div class="${c.FP?'x':''}"><b>${c.FP}</b>FP, boots caught</div><div><b>${c.TN}</b>TN, boots left</div>`;
+ $('hread').innerHTML=`<p>Precision = TP / (TP + FP)<br>= ${c.TP+c.FP?frac(c.TP,c.TP+c.FP):'0 / 0, undefined'}</p><p>Recall (TPR) = TP / (TP + FN)<br>= ${frac(c.TP,n)}</p><p>FPR = FP / (FP + TN)<br>= ${frac(c.FP,m)}</p><p>Lower t moves the point up, right, or both.</p>`;
+ rocPlot($('hroc'),d,thr,1);$('sets').innerHTML=DS.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===set}">${q.n}</button>`).join('')}
+$('sets').onclick=e=>{const b=e.target.closest('button');if(b){set=+b.dataset.i;lake()}};
+const setT=v=>{thr=Math.round(Math.max(0,Math.min(1,v))*100)/100;$('thr').value=thr;lake()};$('thr').oninput=e=>setT(+e.target.value);
+{const l=$('lake');let on=0;const go=e=>{const r=l.getBoundingClientRect();setT(1-(e.clientY-r.top-LG.Y1)/(LG.Y0-LG.Y1))};l.addEventListener('touchmove',e=>{if(on)e.preventDefault()},{passive:false});l.onpointerdown=e=>{if(e.pointerType!=='mouse'&&!e.target.closest('.grab'))return;on=1;try{l.setPointerCapture(e.pointerId)}catch{}go(e)};l.onpointermove=e=>{if(on)go(e)};l.onpointerup=l.onpointercancel=()=>on=0}
+
+/* ---------- polynomial fit ---------- */
+const PD={"x":[0.02,0.071,0.087,0.118,0.143,0.383,0.415,0.424,0.438,0.461,0.522,0.529,0.545,0.549,0.568,0.603,0.64,0.646,0.715,0.778,0.781,0.792,0.799,0.833,0.87,0.892,0.926,0.945,0.964,0.979],"y":[1.082,0.87,1.144,0.703,0.785,-0.253,-0.221,-0.266,-0.456,-0.53,-0.865,-0.995,-0.875,-0.834,-0.771,-0.835,-1.031,-1.025,-1.079,-1.007,-1.03,-0.636,-0.862,-0.753,-0.7,-0.41,-0.505,-0.279,-0.26,-0.062],"m":[{"t":0.2259,"e":0.1975,"c":[0.54,0.52,0.5,0.48,0.46,0.44,0.42,0.4,0.38,0.36,0.34,0.32,0.3,0.28,0.26,0.23,0.21,0.19,0.17,0.15,0.13,0.11,0.09,0.07,0.05,0.03,0.01,-0.01,-0.03,-0.05,-0.07,-0.09,-0.11,-0.13,-0.15,-0.17,-0.19,-0.21,-0.23,-0.25,-0.27,-0.29,-0.31,-0.33,-0.35,-0.37,-0.39,-0.41,-0.43,-0.45,-0.47,-0.49,-0.51,-0.53,-0.55,-0.57,-0.59,-0.61,-0.63,-0.65,-0.67,-0.69,-0.71,-0.73,-0.75,-0.77,-0.79,-0.81,-0.83,-0.85,-0.87,-0.89,-0.91,-0.93,-0.95,-0.97,-0.99,-1.01,-1.03,-1.05,-1.07]},{"t":0.0297,"e":0.0457,"c":[1.54,1.45,1.36,1.27,1.19,1.11,1.02,0.94,0.86,0.79,0.71,0.64,0.57,0.5,0.43,0.36,0.3,0.24,0.18,0.12,0.06,0.0,-0.05,-0.1,-0.15,-0.2,-0.25,-0.3,-0.34,-0.38,-0.42,-0.46,-0.5,-0.53,-0.57,-0.6,-0.63,-0.65,-0.68,-0.71,-0.73,-0.75,-0.77,-0.79,-0.8,-0.82,-0.83,-0.84,-0.85,-0.86,-0.86,-0.87,-0.87,-0.87,-0.87,-0.86,-0.86,-0.85,-0.84,-0.83,-0.82,-0.81,-0.79,-0.78,-0.76,-0.74,-0.71,-0.69,-0.66,-0.64,-0.61,-0.58,-0.54,-0.51,-0.47,-0.43,-0.39,-0.35,-0.31,-0.27,-0.22]},{"t":0.0125,"e":0.0139,"c":[1.17,1.14,1.11,1.08,1.04,1.01,0.97,0.93,0.89,0.84,0.8,0.76,0.71,0.66,0.61,0.56,0.51,0.46,0.41,0.36,0.31,0.26,0.2,0.15,0.1,0.04,-0.01,-0.06,-0.11,-0.16,-0.21,-0.26,-0.31,-0.36,-0.41,-0.46,-0.5,-0.54,-0.59,-0.63,-0.67,-0.71,-0.74,-0.78,-0.81,-0.84,-0.87,-0.89,-0.92,-0.94,-0.96,-0.97,-0.99,-1.0,-1.01,-1.01,-1.01,-1.01,-1.01,-1.0,-0.99,-0.97,-0.95,-0.93,-0.9,-0.87,-0.84,-0.8,-0.76,-0.71,-0.66,-0.6,-0.54,-0.48,-0.41,-0.33,-0.25,-0.17,-0.08,0.02,0.12]},{"t":0.0116,"e":0.0112,"c":[1.03,1.03,1.03,1.02,1.01,1.0,0.98,0.95,0.92,0.89,0.86,0.82,0.78,0.73,0.69,0.64,0.59,0.54,0.49,0.43,0.38,0.32,0.26,0.21,0.15,0.09,0.03,-0.02,-0.08,-0.14,-0.19,-0.25,-0.3,-0.36,-0.41,-0.46,-0.51,-0.56,-0.6,-0.65,-0.69,-0.73,-0.76,-0.8,-0.83,-0.86,-0.89,-0.92,-0.94,-0.96,-0.97,-0.99,-1.0,-1.01,-1.01,-1.01,-1.01,-1.0,-1.0,-0.98,-0.97,-0.95,-0.93,-0.9,-0.88,-0.84,-0.81,-0.77,-0.73,-0.68,-0.63,-0.58,-0.52,-0.46,-0.4,-0.34,-0.27,-0.2,-0.12,-0.04,0.04]},{"t":0.011,"e":0.0115,"c":[1.13,1.1,1.07,1.05,1.02,0.99,0.96,0.93,0.9,0.86,0.83,0.79,0.75,0.71,0.67,0.63,0.59,0.54,0.49,0.44,0.39,0.34,0.29,0.24,0.18,0.13,0.07,0.01,-0.04,-0.1,-0.16,-0.21,-0.27,-0.33,-0.38,-0.43,-0.49,-0.54,-0.59,-0.64,-0.68,-0.73,-0.77,-0.81,-0.85,-0.88,-0.91,-0.94,-0.96,-0.99,-1.0,-1.02,-1.03,-1.04,-1.04,-1.04,-1.04,-1.03,-1.02,-1.0,-0.98,-0.96,-0.93,-0.9,-0.87,-0.83,-0.79,-0.75,-0.7,-0.65,-0.6,-0.55,-0.49,-0.44,-0.38,-0.32,-0.27,-0.21,-0.16,-0.1,-0.05]},{"t":0.0108,"e":0.0121,"c":[1.17,1.12,1.08,1.04,1.01,0.97,0.94,0.92,0.89,0.86,0.83,0.8,0.77,0.73,0.7,0.66,0.62,0.58,0.53,0.49,0.44,0.39,0.33,0.28,0.22,0.17,0.11,0.05,-0.01,-0.07,-0.14,-0.2,-0.26,-0.32,-0.37,-0.43,-0.49,-0.54,-0.59,-0.64,-0.69,-0.74,-0.78,-0.82,-0.86,-0.89,-0.92,-0.95,-0.97,-0.99,-1.0,-1.02,-1.03,-1.03,-1.03,-1.03,-1.02,-1.01,-1.0,-0.99,-0.97,-0.94,-0.92,-0.89,-0.86,-0.82,-0.79,-0.75,-0.71,-0.66,-0.61,-0.56,-0.51,-0.46,-0.4,-0.34,-0.28,-0.21,-0.14,-0.07,0.01]},{"t":0.0107,"e":0.0118,"c":[1.09,1.09,1.08,1.06,1.03,1.0,0.97,0.93,0.9,0.86,0.81,0.77,0.73,0.69,0.64,0.6,0.56,0.51,0.47,0.42,0.37,0.33,0.28,0.23,0.18,0.13,0.07,0.02,-0.03,-0.09,-0.14,-0.2,-0.26,-0.31,-0.37,-0.42,-0.48,-0.53,-0.59,-0.64,-0.69,-0.73,-0.78,-0.82,-0.86,-0.89,-0.93,-0.95,-0.98,-1.0,-1.02,-1.03,-1.04,-1.04,-1.04,-1.04,-1.03,-1.02,-1.0,-0.98,-0.96,-0.94,-0.91,-0.88,-0.85,-0.82,-0.78,-0.74,-0.7,-0.66,-0.62,-0.57,-0.52,-0.47,-0.41,-0.35,-0.29,-0.21,-0.13,-0.03,0.08]},{"t":0.0107,"e":0.0118,"c":[1.07,1.08,1.08,1.06,1.04,1.01,0.97,0.94,0.9,0.85,0.81,0.77,0.73,0.68,0.64,0.6,0.55,0.51,0.47,0.42,0.38,0.33,0.28,0.23,0.18,0.13,0.08,0.03,-0.03,-0.08,-0.14,-0.2,-0.25,-0.31,-0.37,-0.42,-0.48,-0.53,-0.59,-0.64,-0.69,-0.74,-0.78,-0.82,-0.86,-0.9,-0.93,-0.95,-0.98,-1.0,-1.01,-1.03,-1.03,-1.04,-1.04,-1.03,-1.03,-1.01,-1.0,-0.98,-0.96,-0.94,-0.91,-0.88,-0.85,-0.82,-0.78,-0.74,-0.7,-0.66,-0.62,-0.57,-0.52,-0.47,-0.41,-0.35,-0.28,-0.21,-0.13,-0.04,0.06]},{"t":0.0103,"e":0.018,"c":[0.83,1.01,1.1,1.12,1.09,1.05,0.99,0.93,0.88,0.83,0.79,0.76,0.74,0.72,0.7,0.69,0.67,0.65,0.63,0.6,0.57,0.53,0.48,0.42,0.36,0.3,0.23,0.15,0.08,-0.0,-0.08,-0.16,-0.23,-0.31,-0.38,-0.44,-0.51,-0.56,-0.62,-0.67,-0.71,-0.75,-0.79,-0.83,-0.86,-0.89,-0.91,-0.93,-0.96,-0.98,-0.99,-1.01,-1.02,-1.03,-1.04,-1.04,-1.04,-1.03,-1.02,-1.01,-0.99,-0.96,-0.93,-0.9,-0.86,-0.81,-0.77,-0.72,-0.68,-0.63,-0.58,-0.54,-0.5,-0.46,-0.42,-0.38,-0.32,-0.23,-0.12,0.05,0.31]},{"t":0.01,"e":0.0163,"c":[1.36,1.15,1.05,1.0,0.99,0.98,0.97,0.95,0.92,0.87,0.82,0.75,0.69,0.62,0.56,0.49,0.44,0.39,0.34,0.3,0.26,0.23,0.2,0.17,0.14,0.1,0.07,0.03,-0.02,-0.07,-0.12,-0.18,-0.24,-0.3,-0.36,-0.43,-0.49,-0.55,-0.61,-0.66,-0.71,-0.76,-0.8,-0.84,-0.87,-0.9,-0.92,-0.94,-0.96,-0.97,-0.98,-0.99,-1.0,-1.01,-1.01,-1.01,-1.02,-1.01,-1.01,-1.0,-0.99,-0.97,-0.94,-0.91,-0.87,-0.83,-0.78,-0.72,-0.67,-0.62,-0.57,-0.52,-0.48,-0.45,-0.42,-0.39,-0.34,-0.26,-0.11,0.13,0.54]},{"t":0.0097,"e":0.0305,"c":[2.22,1.36,0.97,0.84,0.85,0.91,0.96,0.98,0.97,0.92,0.84,0.74,0.63,0.52,0.42,0.33,0.26,0.21,0.17,0.14,0.13,0.12,0.12,0.12,0.11,0.1,0.08,0.05,0.01,-0.04,-0.09,-0.16,-0.22,-0.29,-0.37,-0.44,-0.51,-0.57,-0.63,-0.68,-0.73,-0.77,-0.81,-0.84,-0.86,-0.89,-0.91,-0.92,-0.94,-0.96,-0.97,-0.99,-1.0,-1.02,-1.03,-1.04,-1.05,-1.05,-1.04,-1.03,-1.01,-0.98,-0.95,-0.9,-0.86,-0.81,-0.76,-0.7,-0.66,-0.61,-0.57,-0.54,-0.5,-0.47,-0.43,-0.39,-0.32,-0.23,-0.11,0.04,0.21]},{"t":0.0095,"e":0.0333,"c":[1.5,1.2,1.03,0.95,0.93,0.94,0.96,0.97,0.95,0.91,0.84,0.75,0.64,0.52,0.41,0.3,0.2,0.11,0.05,-0.0,-0.04,-0.06,-0.06,-0.06,-0.06,-0.05,-0.05,-0.06,-0.07,-0.09,-0.13,-0.17,-0.23,-0.29,-0.35,-0.42,-0.49,-0.56,-0.63,-0.68,-0.74,-0.78,-0.82,-0.85,-0.87,-0.89,-0.91,-0.92,-0.93,-0.94,-0.96,-0.97,-0.99,-1.01,-1.03,-1.04,-1.05,-1.06,-1.06,-1.05,-1.03,-1.0,-0.96,-0.91,-0.85,-0.79,-0.74,-0.68,-0.63,-0.6,-0.57,-0.54,-0.52,-0.49,-0.45,-0.39,-0.31,-0.21,-0.11,-0.06,-0.17]},{"t":0.0093,"e":0.1343,"c":[-0.78,0.71,1.18,1.22,1.12,1.01,0.96,0.94,0.94,0.92,0.86,0.76,0.61,0.42,0.22,0.01,-0.19,-0.37,-0.5,-0.6,-0.65,-0.65,-0.62,-0.56,-0.49,-0.41,-0.33,-0.26,-0.21,-0.17,-0.17,-0.18,-0.22,-0.27,-0.34,-0.42,-0.5,-0.57,-0.65,-0.71,-0.76,-0.8,-0.83,-0.85,-0.87,-0.88,-0.89,-0.9,-0.91,-0.93,-0.95,-0.97,-1.0,-1.03,-1.05,-1.07,-1.09,-1.09,-1.08,-1.07,-1.04,-1.0,-0.95,-0.9,-0.84,-0.79,-0.74,-0.69,-0.65,-0.62,-0.58,-0.55,-0.52,-0.48,-0.43,-0.38,-0.31,-0.23,-0.12,0.08,0.45]},{"t":0.0073,"e":1.018,"c":[3.0,3.0,0.21,-0.38,0.07,0.64,0.99,1.07,0.98,0.84,0.73,0.72,0.8,0.97,1.19,1.41,1.59,1.71,1.76,1.72,1.6,1.43,1.21,0.97,0.73,0.51,0.32,0.15,0.02,-0.07,-0.15,-0.2,-0.25,-0.29,-0.34,-0.4,-0.46,-0.53,-0.6,-0.67,-0.74,-0.8,-0.84,-0.87,-0.89,-0.9,-0.9,-0.9,-0.89,-0.9,-0.91,-0.94,-0.97,-1.01,-1.06,-1.1,-1.14,-1.16,-1.16,-1.14,-1.1,-1.04,-0.97,-0.89,-0.81,-0.75,-0.7,-0.67,-0.65,-0.64,-0.63,-0.59,-0.54,-0.46,-0.38,-0.33,-0.3,-0.29,-0.16,0.48,2.45]},{"t":0.005,"e":4.3534,"c":[3.0,3.0,-0.77,-1.85,-0.79,0.37,1.01,1.14,0.98,0.78,0.67,0.71,0.89,1.13,1.37,1.53,1.58,1.49,1.29,1.0,0.66,0.31,0.0,-0.25,-0.42,-0.52,-0.54,-0.51,-0.44,-0.35,-0.28,-0.23,-0.22,-0.24,-0.3,-0.38,-0.48,-0.59,-0.69,-0.78,-0.84,-0.88,-0.89,-0.88,-0.86,-0.84,-0.83,-0.82,-0.84,-0.87,-0.91,-0.97,-1.03,-1.09,-1.14,-1.17,-1.17,-1.16,-1.13,-1.08,-1.02,-0.97,-0.91,-0.87,-0.84,-0.81,-0.79,-0.76,-0.72,-0.66,-0.59,-0.53,-0.47,-0.43,-0.41,-0.39,-0.34,-0.23,-0.09,-0.15,-1.05]}]};
+function poly(){const k=+$('deg').value,m=PD.m[k-1],svg=$('poly'),W=svg.clientWidth||500,H=Math.min(330,W*.62),X=v=>10+v*(W-20),Y=v=>H/2-v*(H/3.6)+4;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';const id=[...Array(81)].map((_,i)=>i/80);
+ svg.innerHTML=`<defs><clipPath id="pc"><rect width="${W}" height="${H}" rx="8"/></clipPath></defs><g clip-path="url(#pc)"><rect width="${W}" height="${H}" fill="var(--bg)"/><path d="M${id.map(v=>X(v)+' '+Y(Math.cos(1.5*Math.PI*v))).join('L')}" fill="none" stroke="var(--soft)" stroke-width="2.5" stroke-dasharray="7 6"/><path d="M${id.map((v,i)=>X(v)+' '+Y(m.c[i])).join('L')}" fill="none" stroke="var(--mid)" stroke-width="4" stroke-linejoin="round"/>${PD.x.map((v,i)=>`<circle cx="${X(v)}" cy="${Y(PD.y[i])}" r="5" fill="var(--fish)" stroke="var(--bg)" stroke-width="1.5"/>`).join('')}<text x="${X(.99)}" y="22" text-anchor="end" font-size="14" fill="var(--ink)">dashed: true pattern, solid: model</text></g>`;
+ $('dv').textContent=k;const v=k<=2?['Underfitting','The curve cannot bend enough, so both errors are high.']:k<=8?['Good fit','The curve follows the pattern. Both errors are low and close.']:k<=12?['Starting to overfit','Training error still falls, but test error is rising.']:['Overfitting','The curve chases every point and swings wildly between them.'],sl={1:'0.226 and 0.203',4:'0.012 and 0.011',15:'0.005 and 5.125'}[k];
+ $('pread').innerHTML=`<p><b>${v[0]}.</b> ${v[1]}</p><p>Training error <b>${m.t.toFixed(3)}</b>, test error <b>${m.e.toFixed(3)}</b>, gap <b>${neg((m.e-m.t).toFixed(3))}</b></p>`+(sl?`<p class="note">Slide 6 shows ${sl}. The test value differs a little because it depends on which new points are used.</p>`:'')}
+$('deg').oninput=poly;
+
+/* ---------- targets ---------- */
+{const lo=[[-5,-4],[4,-6],[6,3],[-3,6],[0,-1],[-8,1],[3,8],[8,-2]],hi=[[-32,-14],[18,-34],[34,6],[-12,34],[4,-6],[-24,20],[26,28],[-14,-30]];
+ $('targ').innerHTML=[['Low bias, low variance',lo,0],['Low bias, high variance',hi,0],['High bias, low variance',lo,1],['High bias, high variance',hi,1]].map(([n,d,b],i)=>{const x=130+(i%2)*260,y=62+(i>>1)*150,o=b?[30,-24]:[0,0];return`<circle cx="${x}" cy="${y}" r="58" fill="var(--sky)"/><circle cx="${x}" cy="${y}" r="38" fill="var(--mid)"/><circle cx="${x}" cy="${y}" r="17" fill="#fff"/>${d.map(p=>`<circle cx="${x+p[0]*(b?.75:1)+o[0]}" cy="${y+p[1]*(b?.75:1)+o[1]}" r="4.6" fill="var(--fish)" stroke="#073a48" stroke-width="1.6"/>`).join('')}<text x="${x}" y="${y+76}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">${n}</text>`}).join('')}
+
+/* ---------- bias-variance ---------- */
+const BV={A:['3.8, 4.0, 4.1, 3.9, 4.2','5','0.25'],B:['3.0, 7.0, 5.5, 4.0, 5.5','5','0.25']};
+const bvw=(p,t,e)=>{const m=mean(p),b=m-t,d=p.map(x=>(x-m)**2),v=mean(d);return{b,v,e:b*b+v+e,h:eq([`Mean = ${fx(sum(p))} / ${p.length} = <b>${fx(m)}</b>`,`Bias = mean − true value = ${fx(m)} − ${fx(t)} = <b>${fx(b)}</b>, so Bias² = <b>${fx(b*b)}</b>`,`Variance = (${d.map(x=>fx(x)).join(' + ')}) / ${p.length} = <b>${fx(v)}</b>`,hl(`Expected error = ${fx(b*b)} + ${fx(v)} + ${fx(e)} = ${fx(b*b+v+e)}`)])}};
+function bv(){const p=nums($('bp').value),t=one($('bf').value),e=one($('be').value);$('bout').innerHTML=p.length>1&&![...p,t,e].some(isNaN)?bvw(p,t,e).h:'<p>Enter at least two predictions, the true value and the noise.</p>';for(const b of document.querySelectorAll('[data-bv]'))b.setAttribute('aria-pressed',BV[b.dataset.bv].every((v,i)=>v===$(['bp','bf','be'][i]).value))}
+for(const b of document.querySelectorAll('[data-bv]'))b.onclick=()=>{BV[b.dataset.bv].forEach((v,i)=>$(['bp','bf','be'][i]).value=v);bv()};for(const i of['bp','bf','be'])$(i).oninput=bv;
+$('knob').innerHTML=[['Decision tree: max_depth','↓','↑'],['k-NN: k','↑','↓'],['Polynomial: degree','↓','↑'],['Ridge or Lasso: λ (alpha)','↑','↓'],['SVM: C','↓','↑'],['Any model: more data','≈ same','↓']].map(r=>`<tr>${r.map((c,i)=>`<td>${i?`<b>${c}</b>`:c}</td>`).join('')}</tr>`).join('');
+function trade(){const b=[.123,.021,.002,0,0,0,0,0],v=[.019,.012,.011,.014,.019,.027,.056,.143],T=b.map((x,i)=>x+v[i]+.09),svg=$('trade'),W=svg.clientWidth||500,H=290,X=i=>40+i*(W-140)/7,Y=x=>H-38-x*(H-60)/.25;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ const ln=(a,c,w,d='')=>`<path d="M${a.map((x,i)=>X(i)+' '+Y(x)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" ${d}/>`,lb=(x,t,c)=>`<text x="${X(7)+8}" y="${Y(x)+5}" font-size="14.5" font-weight="700" fill="${c}">${t}</text>`;
+ let s=`<path d="M40 14V${Y(0)}H${X(7)}" fill="none" stroke="var(--soft)"/>`+ln(T.map(()=>.09),'var(--soft)',2,'stroke-dasharray="6 5"')+ln(b,'var(--bad)',3.5)+ln(v,'var(--mid)',3.5)+ln(T,'var(--ink)',4)+`<circle cx="${X(2)}" cy="${Y(T[2])}" r="7" fill="var(--fish)"/><text x="${X(2)}" y="${Y(T[2])-14}" text-anchor="middle" font-size="14.5" font-weight="700" fill="var(--ink)">best: 0.103</text>`+lb(.233,'Total error','var(--ink)')+lb(.143,'Variance','var(--link)')+lb(.09,'Noise','var(--soft)')+lb(.004,'Bias²','var(--bad)');
+ for(let i=0;i<8;i++)s+=`<text x="${X(i)}" y="${H-20}" text-anchor="middle" font-size="13" fill="var(--soft)">${i+1}</text>`;for(const y of[0,.1,.2])s+=`<text x="33" y="${Y(y)+4}" text-anchor="end" font-size="13" fill="var(--soft)">${y}</text>`;svg.innerHTML=s+`<text x="${(40+X(7))/2}" y="${H-3}" text-anchor="middle" font-size="14" fill="var(--ink)">Polynomial degree (more flexible)</text>`}
+
+/* ---------- imbalance ---------- */
+const wtw=(a,b)=>{const n=a+b;return eq([`n_samples = ${a} + ${b} = ${n}, n_classes = 2`,`w_No = ${n} / (2 × ${a}) = <b>${f3(n/2/a)}</b>`,`w_Yes = ${n} / (2 × ${b}) = <b>${f3(n/2/b)}</b>`,hl(`w_Yes / w_No = ${a} / ${b} = ${fx(a/b,2)}`)])};
+const smw=(x,n,l)=>{const d=x.map((v,i)=>n[i]-v),P=a=>`(${a.map(v=>fx(v)).join(', ')})`;return eq([`x_nn − x = ${P(d)}`,`λ × that = ${fx(l)} × ${P(d)} = ${P(d.map(v=>v*l))}`,hl(`x_new = ${P(x)} + ${P(d.map(v=>v*l))} = ${P(x.map((v,i)=>v+l*d[i]))}`)])};
+function wt(){const a=one($('wn').value),b=one($('wy').value);$('wout').innerHTML=a>0&&b>0?wtw(a,b)+`<p>One missed "Yes" costs as much as ${fx(a/b,2)} "No" errors.</p>`:'<p>Enter two positive counts.</p>'}
+function sm(){const x=nums($('sx').value),n=nums($('sn').value),l=one($('sl').value);$('sout').innerHTML=x.length&&x.length===n.length&&![...x,...n,l].some(isNaN)?smw(x,n,l)+(l<0||l>1?'<p>λ must be from 0 to 1, so this point is not between them.</p>':''):'<p>Enter two points with the same number of values, and λ.</p>'}
+for(const i of['wn','wy'])$(i).oninput=wt;for(const i of['sx','sn','sl'])$(i).oninput=sm;
+
+/* ---------- layouts ---------- */
+$('lay').innerHTML=[['Part 2 slides',['','Pred. +','Pred. −'],[['Actual +','TP','FN'],['Actual −','FP','TN']],'Rows are actual. Positive comes first.'],['scikit-learn, and the AUC visual',['','Pred. −','Pred. +'],[['Actual −','TN','FP'],['Actual +','FN','TP']],'Rows are actual. Negative comes first.'],['AUC-ROC lecture, page 4',['','Actual +','Actual −'],[['Pred. +','TP','FP'],['Pred. −','FN','TN']],'Rows are predicted, columns are actual.']].map(([n,h,r,c])=>`<div><b>${n}</b><table><tr>${h.map(x=>`<th>${x||'<span class="vh">Item</span>'}</th>`).join('')}</tr>${r.map(q=>`<tr><th>${q[0]}</th>${q.slice(1).map(x=>`<td class="${x[0]==='F'?'x':''}">${x}</td>`).join('')}</tr>`).join('')}</table><p class="note">${c}</p></div>`).join('');
+
+/* ---------- metrics ---------- */
+const MP=[['Model A',60,140,10,790],['Model B',170,30,170,630],['Fraud at t = 0.5',4,1,2,3],['Always negative',0,10,0,990]];
+const mtw=(a,b,c,d)=>{const n=a+b+c+d,P=a/(a+c),R=a/(a+b),F=2*P*R/(P+R);return eq([`Accuracy = (TP + TN) / total = (${a} + ${d}) / ${n} = <b>${f3((a+d)/n)}</b>`,`Precision = TP / (TP + FP) = ${a} / (${a} + ${c}) = <b>${f3(P)}</b>`,`Recall = TP / (TP + FN) = ${a} / (${a} + ${b}) = <b>${f3(R)}</b>`,`Specificity = TN / (TN + FP) = ${d} / (${d} + ${c}) = <b>${Number.isFinite(d/(d+c))?fx(d/(d+c)):'undefined'}</b>`,`FPR = FP / (FP + TN) = ${c} / (${c} + ${d}) = <b>${Number.isFinite(c/(c+d))?fx(c/(c+d)):'undefined'}</b>, which is 1 − specificity`,Number.isFinite(F)?hl(`F1 = 2 × ${f3(P)} × ${f3(R)} / (${f3(P)} + ${f3(R)}) = ${f3(F)}`):'F1 cannot be calculated here. scikit-learn reports it as 0.'])};
+$('mp').innerHTML=MP.map((m,i)=>`<button data-i="${i}">${m[0]}</button>`).join('');
+function met(){const v=[0,1,2,3].map(i=>one($('m'+i).value));$('mout').innerHTML=v.every(x=>x>=0)&&sum(v)>0?mtw(...v):'<p>Enter four counts.</p>';[...$('mp').children].forEach((b,i)=>b.setAttribute('aria-pressed',MP[i].slice(1).every((x,j)=>x===v[j])))}
+const setM=i=>{MP[i].slice(1).forEach((v,j)=>$('m'+j).value=v);met()};$('mp').onclick=e=>{const b=e.target.closest('button');if(b)setM(+b.dataset.i)};for(let i=0;i<4;i++)$('m'+i).oninput=met;
+
+/* ---------- roc calculator ---------- */
+let RD=DS[0];$('rp').innerHTML=DS.map((d,i)=>`<button data-i="${i}">${d.n}</button>`).join('');
+const pairs=d=>{const p=[...d.p].sort((a,b)=>b-a),q=[...d.q].sort((a,b)=>b-a),r=p.map(a=>q.map(b=>a>b?1:a===b?.5:0));return{p,q,r,h:`<div class="grid" style="grid-template-columns:repeat(${q.length+2},auto)"><span></span>${q.map(b=>`<span>${b}</span>`).join('')}<span></span>${r.map((w,i)=>`<span><b>${p[i]}</b></span>${w.map(v=>`<span class="${v===1?'y':v?'h':'n'}">${v===.5?'½':v}</span>`).join('')}<span>= ${sum(w)}</span>`).join('')}</div>`}};
+const aucw=d=>{const g=pairs(d),s=sum(g.r.flat()),n=d.p.length*d.q.length;return eq([hl(`AUC = (${g.r.map(sum).join(' + ')}) / (${d.p.length} × ${d.q.length}) = ${s} / ${n} = ${f3(s/n)}`)])};
+const area=d=>{const q=path(d),o=[];let tie=0;for(let i=1;i<q.length;i++){const w=q[i].x-q[i-1].x;if(w<1e-9)continue;if(q[i].y-q[i-1].y>1e-9){tie=1;continue}const l=o[o.length-1];if(l&&Math.abs(l[1]-q[i].y)<1e-9)l[0]+=w;else o.push([w,q[i].y])}return tie?'':`<p>The same number as an area, width × height of each step: ${o.map(([w,h])=>`${f3(w)} × ${f3(h)}`).join(' + ')} = <b>${f3(sum(o.map(([w,h])=>w*h)))}</b></p>`};
+function rocc(){const p=nums($('rpos').value),q=nums($('rneg').value),ok=p.length&&q.length&&![...p,...q].some(isNaN)&&p.length<13&&q.length<13;if(ok)RD={p,q};[...$('rp').children].forEach((b,i)=>b.setAttribute('aria-pressed',ok&&DS[i].p.join()===p.join()&&DS[i].q.join()===q.join()));if(!ok){$('rauc').innerHTML='<p>Enter 1 to 12 scores for each class, separated by commas.</p>';return}
+ $('rt').innerHTML=`<thead><tr><th>t</th><th>TP</th><th>FP</th><th>TPR</th><th>FPR</th></tr></thead><tbody>${path(RD).map(r=>`<tr><td>${r.t===Infinity?'above all':r.t}</td><td>${r.TP}</td><td>${r.FP}</td><td>${f3(r.y)}</td><td>${f3(r.x)}</td></tr>`).join('')}</tbody>`;
+ rocPlot($('rsvg'),RD);$('rgrid').innerHTML=pairs(RD).h;$('rauc').innerHTML=aucw(RD)+area(RD)}
+const setR=i=>{$('rpos').value=DS[i].p.join(', ');$('rneg').value=DS[i].q.join(', ');rocc()};$('rp').onclick=e=>{const b=e.target.closest('button');if(b)setR(+b.dataset.i)};$('rpos').oninput=$('rneg').oninput=rocc;
+
+/* ---------- cross-validation ---------- */
+const FS=[.82,.79,.85,.80,.84];$('folds').innerHTML=FS.map((s,i)=>`<b>Round ${i+1}</b>${[0,1,2,3,4].map(j=>`<span class="${i===j?'v':''}">${i===j?'Val.':'Train'}</span>`).join('')}<b>${s.toFixed(2)}</b>`).join('');
+const cvw=a=>{const m=mean(a),d=a.map(x=>(x-m)**2),v=mean(d);return eq([`Mean = (${a.join(' + ')}) / ${a.length} = ${fx(sum(a))} / ${a.length} = <b>${f3(m)}</b>`,`Differences from the mean: ${a.map(x=>fx(x-m)).join(', ')}`,`Variance = (${d.map(x=>fx(x,6)).join(' + ')}) / ${a.length} = <b>${fx(v,6)}</b>`,hl(`Std = √${fx(v,6)} = ${f3(Math.sqrt(v))}, so report ${f3(m)} ± ${f3(Math.sqrt(v))}`)])};
+function cvv(){const a=nums($('cs').value);$('cout').innerHTML=a.length>1&&!a.some(isNaN)?cvw(a):'<p>Enter at least two scores.</p>'}$('cs').oninput=cvv;
+
+/* ---------- practice generator ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)],shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const scores=n=>shuf([...Array(19)].map((_,i)=>(i+1)*5/100)).slice(0,n);
+const lean=(n,k)=>{const s=scores(n).sort((a,b)=>b-a),i=s.map((v,j)=>({v,r:j+Math.random()*n*1.3})).sort((a,b)=>a.r-b.r),p=i.slice(0,k).map(o=>o.v);return{p:p.sort((a,b)=>b-a),q:s.filter(v=>!p.includes(v))}};
+const GEN={
+'Metrics':()=>{const P=pick([20,40,50,100,200]),N=P*pick([1,2,4]),TP=R(Math.ceil(P*.3),P-2),FP=R(1,Math.ceil(N*.3)),v=[TP,P-TP,FP,N-FP],p=TP/(TP+FP),r=TP/P;return{q:`<p>A classifier gives <b>TP = ${v[0]}, FN = ${v[1]}, FP = ${v[2]}, TN = ${v[3]}</b>. Find these four metrics.</p>`,a:[['Accuracy',(TP+v[3])/(P+N)],['Precision',p],['Recall',r],['F1',2*p*r/(p+r)]],w:mtw(...v)}},
+'Threshold':()=>{const d=lean(8,pick([3,4])),t=pick([.3,.4,.5,.6]),c=cmAt(d,t),all=[...d.p.map(v=>[v,'Yes']),...d.q.map(v=>[v,'No'])].sort((a,b)=>b[0]-a[0]);return{q:`<p>Predict "Yes" if score ≥ <b>${t}</b>. Find TPR and FPR.</p><div class="scroll"><table><tr><th>Score</th>${all.map(a=>`<td>${a[0]}</td>`).join('')}</tr><tr><th>Actual</th>${all.map(a=>`<td>${a[1]}</td>`).join('')}</tr></table></div>`,a:[['TP',c.TP],['FP',c.FP],['TPR',c.TP/d.p.length],['FPR',c.FP/d.q.length]],w:eq([`TP = ${c.TP}, FN = ${c.FN}, FP = ${c.FP}, TN = ${c.TN}`,`TPR = TP / (TP + FN) = ${frac(c.TP,d.p.length)}`,`FPR = FP / (FP + TN) = ${frac(c.FP,d.q.length)}`,hl(`ROC point (FPR, TPR) = (${f3(c.FP/d.q.length)}, ${f3(c.TP/d.p.length)})`)])}},
+'AUC':()=>{const d=lean(pick([7,8]),pick([3,4]));return{q:`<p>Scores of actual positives: <b>${d.p.join(', ')}</b><br>Scores of actual negatives: <b>${d.q.join(', ')}</b></p><p>Find the AUC by counting pairs.</p>`,a:[['AUC',auc(d)/d.p.length/d.q.length]],w:`<div class="scroll">${pairs(d).h}</div>`+aucw(d)}},
+'Bias and variance':()=>{const t=R(4,12),b=pick([-2,-1.5,-1,-.5,0,.5,1,1.5]),k=pick([.1,.2,.5,1]),D=pick([[-2,-1,0,1,2],[-1,-1,0,1,1],[-2,0,0,0,2],[-3,1,0,1,1]]),p=shuf(D).map(x=>+(t+b+x*k).toFixed(2)),e=pick([.1,.25,.5]),r=bvw(p,t,e);return{q:`<p>One model is trained on 5 training sets. Its predictions at x₀ are <b>${p.map(x=>fx(x)).join(', ')}</b>. The true value is <b>${t}</b> and Var(ε) = <b>${e}</b>.</p>`,a:[['Bias',r.b],['Variance',r.v],['Expected error',r.e]],w:r.h}},
+'Class weights':()=>{const b=pick([50,80,100,150,200]),a=b*pick([3,4,5,7,9]);return{q:`<p>A training set has <b>${a} "No"</b> rows and <b>${b} "Yes"</b> rows. Find the balanced class weights.</p>`,a:[['w_No',(a+b)/2/a],['w_Yes',(a+b)/2/b]],w:wtw(a,b)}},
+'SMOTE':()=>{const x=[R(0,8),R(0,8)],n=[x[0]+pick([-4,-2,2,4]),x[1]+pick([-4,-2,2,4])],l=pick([.25,.5,.75,.1,.4]);return{q:`<p>x = <b>(${neg(x.join(', '))})</b>, its chosen neighbour is <b>(${neg(n.join(', '))})</b>, and λ = <b>${l}</b>. Find the synthetic point.</p>`,a:[['First value',x[0]+l*(n[0]-x[0])],['Second value',x[1]+l*(n[1]-x[1])]],w:smw(x,n,l)}},
+'Cross-validation':()=>{const m=R(70,88),a=shuf(pick([[-3,0,3,-2,2],[-4,1,3,-1,1],[-2,-1,0,1,2],[-5,2,3,-1,1]])).map(x=>+((m+x)/100).toFixed(2)),v=mean(a);return{q:`<p>Five folds score <b>${a.map(x=>x.toFixed(2)).join(', ')}</b>. Find the mean and the standard deviation (divide by k).</p>`,a:[['Mean',v],['Std',Math.sqrt(mean(a.map(x=>(x-v)**2)))]],w:cvw(a)}},
+'Macro and weighted':()=>{const s=pick([[60,30,10],[50,30,20],[70,20,10]]),r=[pick([.9,.8,.95]),pick([.6,.7,.8]),pick([.2,.3,.4,.5])],w=sum(r.map((x,i)=>x*s[i]))/100;return{q:`<p>Three classes have recall <b>${r.join(', ')}</b> and support <b>${s.join(', ')}</b>.</p>`,a:[['Macro recall',mean(r)],['Weighted recall',w]],w:eq([`Macro = (${r.join(' + ')}) / 3 = <b>${f3(mean(r))}</b>`,`Weighted = ${r.map((x,i)=>`${s[i]/100} × ${x}`).join(' + ')} = <b>${f3(w)}</b>`,hl(`Accuracy = weighted recall = ${f3(w)}`)])}}};
+let kind='Metrics',cur;function gen(){cur=GEN[kind]();$('ptype').innerHTML=Object.keys(GEN).map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('');$('pq').innerHTML=cur.q;$('pf').innerHTML=cur.a.map((a,i)=>`<label>${a[0]}<input type="text" id="pa${i}" autocomplete="off"></label>`).join('');$('pw').innerHTML=cur.w;$('pfb').textContent='';$('pd').open=false}
+$('ptype').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;gen()}};$('pnew').onclick=gen;
+$('pchk').onclick=()=>{const r=cur.a.map((a,i)=>[a[0],one($('pa'+i).value),a[1]]);if(r.every(x=>isNaN(x[1]))){$('pfb').textContent='Type your answer first.';return}const bad=r.filter(x=>!(Math.abs(x[1]-x[2])<.0056));$('pfb').innerHTML=bad.length?`<b>Check ${bad.map(b=>b[0]).join(' and ')} again.</b>${bad.length<r.length?' The rest is right.':''}`:'<b>All correct.</b> Try a new question.'};
+$('pf').onkeydown=e=>{if(e.key==='Enter')$('pchk').click()};
+
+/* ---------- quiz ---------- */
+const Q=[
+['Training accuracy is 1.00 and test accuracy is 0.75. What is this?',['Underfitting, high bias','Overfitting, high variance','A good fit with some noise','Irreducible error'],1,'A large gap with near-perfect training results means the model memorised the training set.'],
+['Training and test errors are both high. What should you try first?',['Increase λ','Prune the tree further','Collect more rows of the same data','Use a more flexible model'],3,'Both high means underfitting. The model needs more capacity. More rows do not fix bias.'],
+['In k-NN, what happens when k increases?',['Bias rises, variance falls','Bias falls, variance rises','Both rise','Both fall'],0,'Averaging more neighbours makes the model smoother and simpler.'],
+['Which part of the expected error can no model remove?',['Bias²','Variance','Var(ε)','The generalisation gap'],2,'Var(ε) is noise in y itself, the irreducible error.'],
+['1% of 10,000 rows are positive. A model always predicts negative. What are its accuracy and recall?',['99% and 1%','99% and 0%','1% and 100%','50% and 50%'],1,'It is right on all 9,900 negatives and finds none of the 100 positives.'],
+['Where should SMOTE be applied?',['To the whole dataset, before splitting','To the test set only','To the training and test sets separately','To the training folds only'],3,'The validation and test data must keep the real class ratio and stay unseen.'],
+['Which regularisation can remove a feature completely?',['L1','L2','Both always do','Neither can'],0,'L1 (Lasso) can make a weight exactly 0. L2 only makes weights smaller.'],
+['A healthy person is told they have cancer. What is this?',['False negative, Type II','False negative, Type I','False positive, Type I','True negative'],2,'The model said positive and was wrong: a false positive, a Type I error.'],
+['scikit-learn prints [[790 10] [140 60]]. How many churners were missed?',['10','140','60','790'],1,'The layout is [[TN, FP], [FN, TP]], so FN = 140.'],
+['A spam filter must never lose a real email. Which metric matters most?',['Precision','Recall','FPR at t = 0','Weighted recall'],0,'A real email in spam is a false positive, and precision falls with false positives.'],
+['The threshold drops from 0.5 to 0.3. What can never happen?',['FPR rises','Precision falls','More items are predicted positive','Recall falls'],3,'Everything caught at 0.5 is still caught at 0.3, so recall cannot fall.'],
+['What does the ROC point (0, 0) mean?',['A perfect model','Random guessing','Everything predicted negative','Everything predicted positive'],2,'With no positive predictions, TP = 0 and FP = 0.'],
+['A model has AUC = 0.875. What does it mean?',['It is right 87.5% of the time','A random positive outranks a random negative 87.5% of the time','It finds 87.5% of the positives','12.5% of its alarms are false'],1,'AUC is about ranking pairs. It is not accuracy, recall or precision.'],
+['Why use stratified k-fold with imbalanced classes?',['It trains faster','It creates synthetic rows','It removes the need for a test set','Each fold keeps the class ratio'],3,'Otherwise a fold could contain very few positives, or none.']];
+const card=(q,i)=>`<div class="q" data-q="${i}"><p>${q[0]}</p>${q[1].map((o,j)=>`<button data-o="${j}">${o}</button>`).join('')}<div class="why" aria-live="polite"></div></div>`;
+$('q1').innerHTML=Q.slice(0,7).map(card).join('');$('q2').innerHTML=Q.slice(7).map((q,i)=>card(q,i+7)).join('');let done=0,right=0;
+$('test').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const c=b.closest('.q'),q=Q[c.dataset.q],o=+b.dataset.o;done++;if(o===q[2])right++;c.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.className='ok';else if(j===o)x.className='no'});c.querySelector('.why').innerHTML=`<b>${o===q[2]?'Correct.':'Not this one.'}</b> ${q[3]}`;$('score').textContent=`${right} right, ${done} of 14 answered`});
+
+/* ---------- revision sheet ---------- */
+const tb=a=>a.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('');
+$('fs').innerHTML=tb([['Generalisation gap','test error − training error'],['Expected error','Variance + Bias² + Var(ε)'],['Accuracy','(TP + TN) / total'],['Precision','TP / (TP + FP)'],['Recall, TPR','TP / (TP + FN)'],['Specificity, TNR','TN / (TN + FP)'],['FPR','FP / (FP + TN) = 1 − specificity'],['F1','2PR / (P + R)'],['AUC','correct pairs / (positives × negatives)'],['Class weight','n_samples / (n_classes × n_c)'],['SMOTE','x + λ (x_nn − x)'],['CV report','mean ± std over k folds']]);
+$('ws').innerHTML=tb([['memorised the data','overfitting, high variance'],['too simple','underfitting, high bias'],['works on new data','generalises to unseen data'],['wrong answer in the data','class (label) noise'],['error we cannot remove','irreducible error'],['false alarm','false positive, Type I error'],['miss','false negative, Type II error'],['one class is rare','class imbalance'],['cut-off','classification threshold'],['make weights smaller','L1 / L2 regularisation'],['test data got into training','data leakage'],['same class ratio in each part','stratified split']]);
+
+const draw=()=>{lake();poly();trade();rocPlot($('rsvg'),RD)};
+BV.A.forEach((v,i)=>$(['bp','bf','be'][i]).value=v);bv();wt();sm();setM(0);setR(0);cvv();gen();draw();
+let lw=$('lake').clientWidth;const ro=new ResizeObserver(()=>{const w=$('lake').clientWidth;if(w&&Math.abs(w-lw)>1){lw=w;draw()}});ro.observe($('lake'));
+}
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

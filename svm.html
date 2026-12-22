@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support vector machines and TF-IDF | ML exam prep</title>
+<meta name="description" content="Tilt a road between two classes to find the maximum margin, solve the SVM numericals step by step, and turn text into numbers with TF-IDF.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Support vector machines and TF-IDF | ML exam prep">
+<meta property="og:description" content="Tilt a road between two classes to find the maximum margin, solve the SVM numericals step by step, and turn text into numbers with TF-IDF.">
+<meta property="og:url" content="https://sultanshahdev.github.io/ml-exam-prep/svm.html">
+<meta property="og:image" content="https://sultanshahdev.github.io/ml-exam-prep/assets/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five coloured panels, one for each lesson">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.className='js';try{const t=JSON.parse(localStorage.getItem('mlprep-theme'));if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;900&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:#fff;--ink:#15202a;--soft:#505b65;
+--sign:#0b57a4;--panel:#f2f2ee;--rule:#d3d5d1;
+--land:#e4e6da;--grid:#cfd2c3;--road:#4b4f55;
+--neg:#1562bd;--pos:#cf2a1e;--sv:#ffd12e;--link:#0b57a4;--auto1:#1d2328}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181b;--ink:#eceff1;--soft:#a9b2ba;--sign:#0c437c;--panel:#20252a;--rule:#39414a;--land:#2b322f;--grid:#3a423e;--road:#0f1113;--neg:#62abf8;--pos:#ff7163;--link:#7db9f7;--auto1:#0d0f11}}
+:root[data-theme=dark]{--bg:#15181b;--ink:#eceff1;--soft:#a9b2ba;--sign:#0c437c;--panel:#20252a;--rule:#39414a;--land:#2b322f;--grid:#3a423e;--road:#0f1113;--neg:#62abf8;--pos:#ff7163;--link:#7db9f7;--auto1:#0d0f11}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:400 16.5px/1.6 Overpass,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:auto}
+.sign{background:var(--sign);color:#fff}.tint{background:var(--panel)}
+.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem)}
+h1,h2,h3{font-weight:900;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(27px,3.6vw,38px);margin-bottom:.5em}h3{font-size:20px;margin:1.7em 0 .4em;line-height:1.25}
+p{margin:.6em 0;max-width:68ch}ul,ol{padding-inline-start:1.3em;max-width:68ch}li{margin:.35em 0}
+a{color:var(--link)}small,.note{font-size:14.5px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+.hero .two{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center}
+svg{display:block;width:100%}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:2px solid var(--rule)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.scroll,pre{overflow-x:auto}nav .scroll{display:flex;gap:4px;max-width:1180px;margin:auto}nav a:first-child{padding-inline-start:0}
+nav a{flex:none;padding:12px 11px;font-weight:700;font-size:15px;text-decoration:none;color:var(--ink)}nav a:hover{color:var(--link);text-decoration:underline}
+button,select,input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);padding:6px 14px}
+button{font-weight:700;cursor:pointer}button:hover{border-color:var(--link)}
+:focus-visible{outline:3px solid var(--sv);outline-offset:2px}
+.go{background:var(--sign);border-color:var(--sign);color:#fff}
+.sign button{background:#fff;color:#0b3f78;border-color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block:12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--sv);margin:0}
+.big{font-size:clamp(46px,7vw,72px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.gauge{height:12px;background:#ffffff38;border-radius:6px;overflow:hidden;margin:8px 0}.gauge i{display:block;height:100%;background:var(--sv)}
+.read{min-height:5.6em;font-size:16px}.read p{margin:.25em 0}
+.exam{background:color-mix(in srgb,var(--sv) 26%,var(--bg));padding:12px 16px;border-radius:6px;max-width:72ch}
+.exam b:first-child{display:block;font-size:14.5px}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px clamp(20px,3.5vw,48px);padding-block:22px;border-top:2px solid var(--rule)}
+.idea h3{margin:0 0 .3em}.idea p{margin-top:0}
+.steps{list-style:none;padding:0;margin:0;max-width:none;counter-reset:s}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;margin:0;padding-block:18px;border-top:2px solid var(--rule)}
+.steps>li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--sign);color:#fff;font-weight:900;display:grid;place-items:center;font-size:19px;padding-top:3px}
+.steps h4{margin:.35em 0 .2em;font-size:18px;line-height:1.3}
+details{border-top:2px solid var(--rule)}details:last-of-type{border-bottom:2px solid var(--rule)}
+summary{cursor:pointer;font-weight:700;padding:13px 4px;min-height:44px}details>div{padding:0 4px 16px}
+.vec{display:inline-grid;vertical-align:middle;border-inline:2px solid currentColor;border-radius:12px;padding:1px 9px;margin:4px 3px;text-align:right;line-height:1.35;font-variant-numeric:tabular-nums}
+.eq{margin:9px 0;line-height:1.9;font-variant-numeric:tabular-nums}.eq span.t{white-space:nowrap}
+.eq strong{background:color-mix(in srgb,var(--sv) 38%,transparent);padding:3px 8px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.n{color:var(--neg);font-weight:700}.p{color:var(--pos);font-weight:700}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.hot{background:color-mix(in srgb,var(--sv) 38%,transparent);font-weight:700}
+pre{background:var(--auto1);color:#eef1f3;padding:16px;border-radius:6px;font:400 14px/1.6 "Overpass Mono",monospace;margin:0}
+pre i{color:#a9b8a6;font-style:normal}code{font-family:"Overpass Mono",monospace;font-size:.93em;overflow-wrap:anywhere}
+.pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pts fieldset{border:2px solid var(--rule);border-radius:6px;padding:8px 10px;margin:0}
+.pts legend{font-weight:700;padding:0 4px}.pts input{width:100%;padding:6px 8px}.pts label,.ans label{font-size:14.5px;display:block;margin:4px 0}.pts select{width:100%;padding:6px}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.ans input{width:92px}
+.q{padding-block:18px;border-top:2px solid var(--rule)}.q p{font-weight:700;margin-top:0}
+.q button{display:block;width:100%;text-align:start;font-weight:400;margin:7px 0;line-height:1.35;padding-block:10px}
+.q button.ok{border-color:var(--link);background:var(--sign);color:#fff;font-weight:700}.q button.no{border-color:var(--pos);text-decoration:line-through}
+.q button:disabled{opacity:1;cursor:default}
+.beyond{border:2px dashed var(--rule);border-radius:6px;padding:4px 18px 14px}
+.warn{border:2px solid var(--pos);border-radius:6px;padding:10px 16px;max-width:72ch;margin-block:14px}
+text{font-family:Overpass,Arial,sans-serif}
+.drag{cursor:grab;touch-action:none}
+@media(max-width:820px){.two,.hero .two,.idea{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}.pts{grid-template-columns:minmax(0,1fr)}.pts fieldset{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}.steps>li{grid-template-columns:minmax(0,1fr);gap:4px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:700}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body data-lesson="svm">
+<a class="skip" href="#main">Skip to the lesson</a>
+<header class="sb"><div class="sb-in">
+ <a class="sb-home" href="index.html"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="#0b57a4" d="M0 0h6v30H0z"/><path fill="#1c8294" d="M6 0h6v30H6z"/><path fill="#fbb91c" d="M12 0h6v30h-6z"/><path fill="#5b45e0" d="M18 0h6v30h-6z"/><path fill="#ff8a75" d="M24 0h6v30h-6z"/></svg>ML exam prep</a>
+ <button type="button" class="sb-btn sb-menu" aria-expanded="false" aria-controls="site-lessons">Lessons</button>
+ <div class="sb-links" id="site-lessons" role="navigation" aria-label="Lessons"><a href="svm.html" aria-current="page">SVM</a><a href="model-evaluation.html">Evaluation</a><a href="k-means.html">K-Means</a><a href="neural-networks.html">Neural networks</a><a href="ensembles.html">Ensembles</a></div>
+ <button type="button" class="sb-btn sb-theme">Dark mode</button>
+</div></header>
+
+<main id="main" tabindex="-1">
+<header class="band sign hero"><div class="in two">
+ <div>
+  <h1>An SVM builds the widest road between two classes</h1>
+  <p>Blue huts are the negative class, red houses the positive class. Tilt the road and make it as wide as you can without touching a building.</p>
+  <label for="tilt">Tilt the road</label>
+  <input type="range" id="tilt" min="-89" max="89" step="1" value="20">
+  <div class="big"><span id="wd">1.54</span></div>
+  <div class="gauge"><i id="gg" style="width:77%"></i></div>
+  <div class="read" id="rd" aria-live="polite"></div>
+  <div class="row"><button id="best">Show the widest road</button><button id="reset">Reset</button></div>
+ </div>
+ <div><svg id="hero" role="group" aria-label="Map of two classes of buildings with a road between them. The road's centre line is the hyperplane."></svg>
+ <p style="margin-bottom:0">Drag any building. Moving one that touches the kerb changes the widest road. Moving one far away changes nothing.</p></div>
+</div></header>
+
+<nav class="band" style="padding-block:0" aria-label="Sections"><div class="scroll">
+<a href="#ideas">Ideas</a><a href="#method">Numerical method</a><a href="#second">Example 2</a><a href="#practice">Practice</a><a href="#kernels">Kernels</a><a href="#code">Code</a><a href="#tfidf">TF-IDF</a><a href="#test">Test yourself</a><a href="#sheet">Revision sheet</a></div></nav>
+
+<section class="band" id="ideas"><div class="in">
+ <h2>Five ideas, and the words to write for them</h2>
+ <p>Slides 1 to 5. The plain explanation is first. The highlighted line is how to say it in an exam answer.</p>
+ <div class="idea"><div><h3>The problem: too many lines work</h3><p>Slide 2 draws several lines through the gap, and each one separates the training points correctly. So being correct on training data cannot tell you which line is best. You need another rule for choosing.</p></div>
+ <div class="exam"><b>Write this</b>Classification is the task of separating classes in feature space. For linearly separable data, infinitely many separating hyperplanes exist, so SVM selects the optimal one.</div></div>
+ <div class="idea"><div><h3>The hyperplane is the centre line of the road</h3><p>It is the decision boundary. With two features it is a line, with three it is a flat plane, and with more it is called a hyperplane. One side is predicted positive, the other negative.</p></div>
+ <div class="exam"><b>Write this</b>The separating hyperplane is w⋅x + b = 0, where w is the weight vector perpendicular to the hyperplane and b is the bias (offset).</div></div>
+ <div class="idea"><div><h3>Support vectors are the buildings on the kerb</h3><p>They are the points closest to the boundary. They stop the road from getting wider, so they alone fix its position. Delete any other point and the answer stays the same.</p></div>
+ <div class="exam"><b>Write this</b>Support vectors are the training points nearest to the hyperplane. They lie on the margin boundaries and alone determine its position and orientation.</div></div>
+ <div class="idea"><div><h3>The margin is the width of the road</h3><p>In the slides it is the yellow strip from x₁ = 2 to x₁ = 4, so its width is 2. Each kerb is one support vector away from the centre.</p></div>
+ <div class="exam"><b>Write this</b>The margin is the distance between the two parallel hyperplanes w⋅x + b = −1 and w⋅x + b = +1. Its width is 2 / ‖w‖.</div></div>
+ <div class="idea"><div><h3>Why the widest road wins</h3><p>New points will not land exactly on the old ones. They land a little to one side. A wide road leaves room for that, while a line that passes close to one class misclassifies a new point after a tiny shift.</p></div>
+ <div class="exam"><b>Write this</b>SVM maximises the margin because a larger margin gives better generalisation to unseen data and less sensitivity to noise.</div></div>
+</div></section>
+
+<section class="band tint" id="method"><div class="in">
+ <h2>The numerical method, on slide example 1</h2>
+ <p>17 of the 26 SVM slides are these two numericals, so give this part the most time. The steps never change. Only the points do.</p>
+ <div class="two" style="align-items:center;margin-bottom:22px"><div>
+  <p><span class="n">Negative class:</span> (1, 1), (1, −1), (2, 1), (2, −1)<br><span class="p">Positive class:</span> (4, 0), (5, 1), (5, −1), (6, 0)</p>
+  <p><b>Find the hyperplane that separates the two classes.</b></p>
+  <p class="note">Slides 3 to 12. Yellow rings mark the support vectors.</p></div>
+  <svg id="g1" role="img" aria-label="Example 1. The hyperplane is the vertical line x1 equals 3 and the margin runs from 2 to 4."></svg></div>
+ <ol class="steps" id="ex1"></ol>
+ <div class="two"><div><h3>Two checks that catch most mistakes</h3>
+  <ul><li><b>b is the sum of the alphas.</b> The last entry of every augmented vector is 1, so b = α₁ + α₂ + α₃. Here −3.25 − 3.25 + 3.5 = −3.</li>
+  <li><b>Put the support vectors back in.</b> Each one must give exactly −1 or +1. Every other point must give −1 or less, or +1 or more. If a point falls between, you chose the wrong support vectors. If two choices both pass, the right one has the larger margin.</li></ul></div>
+ <div><h3>Classify a new point</h3><p>Put it into w⋅x + b and look only at the sign. For (5, 2): 1×5 + 0×2 − 3 = <b>+2</b>, so it is <span class="p">positive</span>. For (0, 4): 0 − 3 = <b>−3</b>, so it is <span class="n">negative</span>.</p></div></div>
+ <h3>Why does each step exist?</h3>
+ <details><summary>Why add a 1 to every support vector?</summary><div><p>The boundary has two unknown parts, w and b. Adding a constant 1 lets b be treated as one more weight, because w⋅x + b×1 becomes a single dot product. You solve once, and the last entry of w̃ is b.</p></div></details>
+ <details><summary>Why are the right-hand sides −1 and +1?</summary><div><p>We scale w and b so that the two kerbs sit at −1 and +1. A support vector is on the kerb, so its value must equal its class label exactly.</p></div></details>
+ <details><summary>Why three equations?</summary><div><p>There is one unknown α for each support vector, so you need one equation for each. Three support vectors give three equations. The number follows the support vectors, not the number of features.</p></div></details>
+ <details><summary>A textbook says alpha is never negative. Why is it −3.25 here?</summary><div><p>Beyond the slides: textbooks solve for Lagrange multipliers, keep the class label separate, and add a condition that they balance between the classes. Their values for this example are 0.25, 0.25 and 0.5. The slides use a shortcut whose α already contains the sign. Both give w = (1, 0) and b = −3. Use the slide method in your exam.</p></div></details>
+</div></section>
+
+<section class="band" id="second"><div class="in">
+ <h2>Example 2: try each step before you open it</h2>
+ <div class="two"><div>
+  <p><span class="n">Negative class:</span> (1, 0), (0, 1), (0, −1), (−1, 0)<br><span class="p">Positive class:</span> (3, 1), (3, −1), (6, 1), (6, −1)</p>
+  <p>Slides 13 to 19. The slides colour this one the other way round, with red for negative. Here blue is always negative.</p>
+  <p><b>Before you start:</b> which three points are closest to the gap?</p></div>
+  <svg id="g2" role="img" aria-label="Example 2 data points, without the answer drawn."></svg></div>
+ <div id="ex2" style="margin-top:20px"></div>
+</div></section>
+
+<section class="band tint" id="practice"><div class="in">
+ <h2>Practice on new numbers</h2>
+ <p>Three new problems in the same style. Work on paper, type your answer, then check it.</p>
+ <div class="row" id="pick" role="group" aria-label="Choose a problem"></div>
+ <div class="two"><div><div id="pdata"></div>
+  <div class="ans"><label>w₁<br><input type="text" inputmode="text" id="a0" autocomplete="off"></label><label>w₂<br><input type="text" id="a1" autocomplete="off"></label><label>b<br><input type="text" id="a2" autocomplete="off"></label><button class="go" id="chk">Check</button></div>
+  <p id="fb" aria-live="polite" style="min-height:3.2em"></p></div>
+  <svg id="g3" role="img" aria-label="Data points for the chosen practice problem"></svg></div>
+ <details id="psol"><summary>Show the full working</summary><div><ol class="steps" id="pwork"></ol></div></details>
+ <h3>Solver: check any question your teacher gives you</h3>
+ <p>Type three support vectors and their classes. The full working appears below.</p>
+ <div class="pts" id="own"></div>
+ <ol class="steps" id="owork" style="margin-top:16px"></ol>
+</div></section>
+
+<section class="band" id="kernels"><div class="in">
+ <h2>When no straight road fits, use a kernel</h2>
+ <div class="two"><div>
+  <p>Suppose one class sits in the middle and the other on both sides. No single cut separates them. Add a second axis, x², and the outer points rise higher than the middle ones. Now a straight line works.</p>
+  <p>A kernel gives the SVM this effect without calculating the new coordinates. It only calculates the similarity between pairs of points, which is all the SVM needs. This is called the kernel trick.</p>
+  <div class="exam"><b>Write this</b>A kernel function computes the dot product of two points in a higher-dimensional space without explicitly transforming them, so data that is not linearly separable can be separated by a linear hyperplane in that space.</div>
+ </div><div><svg id="kern" viewBox="0 0 520 330" role="img" aria-label="Seven points on a line cannot be split by one cut. Plotted against x squared, a horizontal line separates them."></svg></div></div>
+ <h3>The three kernels on slide 23</h3>
+ <table class="stack"><thead><tr><th>Kernel</th><th>Boundary</th><th>Use it when</th></tr></thead><tbody>
+ <tr><td><code>'linear'</code></td><td>A straight line or flat hyperplane</td><td>The data is linearly separable, or there are very many features, as in text</td></tr>
+ <tr><td><code>'rbf'</code></td><td>A flexible curve, including closed loops</td><td>The pattern is complex and you do not know its shape. It is the default in <code>SVC()</code></td></tr>
+ <tr><td><code>'poly'</code></td><td>A polynomial curve</td><td>The classes depend on features combined or raised to a power</td></tr></tbody></table>
+ <div class="beyond" style="margin-top:26px"><h3>Beyond the slides, in case a question goes further</h3>
+ <ul><li><b>The optimisation problem.</b> Minimise ½‖w‖² subject to yᵢ(w⋅xᵢ + b) ≥ 1 for every point. A smaller ‖w‖ means a wider margin, because the width is 2 / ‖w‖.</li>
+ <li><b>Hard margin</b> allows no violations, so it needs linearly separable data. <b>Soft margin</b> allows a few points inside the margin or on the wrong side, at a penalty.</li>
+ <li><b>C sets that penalty.</b> A large C gives a narrow margin with few training errors and can overfit. A small C gives a wide margin with more errors tolerated and can underfit.</li>
+ <li><b>Strengths:</b> works well in high dimensions, and the final model depends only on the support vectors. <b>Weaknesses:</b> slow to train on very large datasets, sensitive to feature scaling, and needs a well-chosen kernel and C.</li></ul></div>
+</div></section>
+
+<section class="band tint" id="code"><div class="in">
+ <h2>The scikit-learn code, line by line</h2>
+ <p>Slides 20 to 26. The order is always: import, load, split, create, fit, predict, evaluate.</p>
+ <div class="two"><div>
+<pre tabindex="0" role="group" aria-label="Python code" id="src"><i># 1. Import what we need</i>
+from sklearn.svm import SVC
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+from sklearn.datasets import load_iris
+
+<i># 2. Load the dataset</i>
+data = load_iris()
+X, y = data.data, data.target
+
+<i># 3. Split: 80% training, 20% testing</i>
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+<i># 4. Create the classifier</i>
+svm_classifier = SVC(kernel='linear')
+
+<i># 5. Train it</i>
+svm_classifier.fit(X_train, y_train)
+
+<i># 6. Predict on unseen data</i>
+y_pred = svm_classifier.predict(X_test)
+
+<i># 7. Evaluate</i>
+accuracy = accuracy_score(y_test, y_pred)
+print(f'Accuracy: {accuracy:.2f}')</pre>
+ <div class="row"><button id="cp">Copy code</button><span>Output: <code>Accuracy: 1.00</code></span></div></div>
+ <div><ul style="margin-top:0">
+ <li><b>SVC</b> is the Support Vector Classifier. SVM also has a regression version.</li>
+ <li><b>Iris</b> has 150 flowers, 4 features (sepal length, sepal width, petal length, petal width) and 3 labels: Setosa 0, Versicolor 1, Virginica 2.</li>
+ <li><b>X</b> is the features, the independent variables. <b>y</b> is the labels, the target variable.</li>
+ <li><b>test_size=0.2</b> keeps 30 flowers for testing and leaves 120 for training.</li>
+ <li><b>random_state=42</b> gives the same split on every run, so results are reproducible. The number itself has no special meaning.</li>
+ <li><b>fit</b> learns the hyperplane from training data. <b>predict</b> applies it to flowers the model has not seen.</li>
+ <li><b>accuracy_score</b> is correct predictions ÷ total predictions. <code>:.2f</code> prints two decimal places.</li></ul>
+ <div class="exam"><b>Write this</b>We evaluate on a separate test set because accuracy on training data only shows that the model remembers it, not that it generalises.</div></div></div>
+ <p><b>What if</b> you change <code>'linear'</code> to <code>'rbf'</code> or <code>'poly'</code>? Both also score 1.00 on this split. Iris is an easy dataset and 30 test flowers is a small test, so 1.00 does not prove the model is perfect.</p>
+</div></section>
+
+<section class="band" id="tfidf"><div class="in">
+ <h2>TF-IDF turns text into numbers an SVM can use</h2>
+ <p>An SVM needs a vector of numbers. A sentence is words. TF-IDF gives every word a score, so each sentence becomes a vector with one entry per vocabulary word.</p>
+ <div class="two"><div><h3>Term frequency (TF)</h3><p>How common is this word <b>in this sentence</b>? More repeats means more important.</p><p class="eq"><strong>TF = times the word appears ÷ words in the sentence</strong></p></div>
+ <div><h3>Inverse document frequency (IDF)</h3><p>How rare is this word <b>across all sentences</b>? A word found everywhere tells you nothing about any one of them.</p><p class="eq"><strong>IDF = logₑ(sentences ÷ sentences with the word)</strong></p></div></div>
+ <div class="exam" style="margin-top:8px"><b>Write this</b>TF-IDF = TF × IDF. It measures the importance of a word in a document relative to a corpus: high when a word is frequent in one document and rare in the others, and zero when it appears in every document.</div>
+ <h3>The slide 4 example, live</h3>
+ <p>Change the sentences to make your own practice question. Each row shows TF, then IDF, then the final score.</p>
+ <div class="pts" id="docs" style="margin-bottom:12px"></div>
+ <div class="scroll"><table id="tt"></table></div>
+ <div class="warn"><b>Two mistakes in the TF-IDF slides</b><ul><li>Slide 4 gives "good" in S3 as 0. It should be 0.33 × 0.405 = <b>0.135</b>, the same as "boy" and "girl" in S3.</li><li>Slide 3 says log(2/1) = 0.301, which is log base 10. Slides 2 and 4 use the natural log, which gives 0.693. Use ln unless the question says otherwise, and write down which one you used.</li></ul></div>
+ <div class="two"><div><h3>In scikit-learn (slides 5 to 8)</h3>
+<pre tabindex="0" role="group" aria-label="Python code">from sklearn.feature_extraction.text import TfidfVectorizer
+<i># corpus is a list of sentences</i>
+vectorizer = TfidfVectorizer()
+X = vectorizer.fit_transform(corpus)
+print(X.toarray())
+print(vectorizer.get_feature_names_out())</pre>
+ <ul><li><b>max_df</b> removes words that appear in too many documents.</li><li><b>min_df</b> removes words that appear in too few.</li><li><b>ngram_range=(1, 3)</b> also counts pairs and triples of words, which keeps some word order. On the slide's corpus the vocabulary grows from 13 to 43.</li></ul></div>
+ <div><h3>Advantages and disadvantages</h3><ul><li>Intuitive, and it captures word importance.</li><li>Fixed vector size, equal to the vocabulary size.</li><li>Still a sparse matrix: most entries are 0.</li><li>Out of vocabulary: a new word that was not in the training text is ignored.</li></ul>
+ <h3>Why does sklearn print different numbers?</h3><p>Beyond the slides: sklearn uses the raw count for TF, ln((1 + n) / (1 + df)) + 1 for IDF, and then scales each row to length 1. That is why "the" scores 0.471 on slide 6 even though it is in every sentence. By hand, it would be 0.</p></div></div>
+</div></section>
+
+<section class="band tint" id="test"><div class="in">
+ <h2>Test yourself</h2>
+ <p><b id="score">0 of 10 answered</b></p>
+ <div class="two"><div id="q1"></div><div id="q2"></div></div>
+ <h3>Why, how and what-if questions</h3>
+ <p>Say your answer aloud first, then open the model answer and compare your wording.</p>
+ <details><summary>Many lines separate the data. Why does SVM pick only one?</summary><div><p>All of them have zero training error, but they do not generalise equally. SVM selects the hyperplane with the maximum margin, because it stays furthest from both classes and is least likely to misclassify a new point that lies slightly away from the training points.</p></div></details>
+ <details><summary>What if you add a new positive point at (8, 3) to example 1?</summary><div><p>Nothing changes. 8 − 3 = 5, which is greater than 1, so it lies outside the margin on the correct side. It is not a support vector, so w and b stay the same.</p></div></details>
+ <details><summary>What if you add a new negative point at (3, 0) to example 1?</summary><div><p>The hyperplane must move. The point lies on the old boundary, inside the margin. It becomes a support vector, the gap shrinks to the distance between (3, 0) and (4, 0), and the new boundary is x₁ = 3.5 with margin 1.</p></div></details>
+ <details><summary>How do you know you picked the wrong support vectors?</summary><div><p>Put every training point into w⋅x + b. Each negative point must give −1 or less and each positive point +1 or more. If any point breaks this, it lies inside the margin, so the chosen points were not the true support vectors. Passing this test proves the line separates the classes. The best choice is the one that also gives the largest margin, 2 / ‖w‖.</p></div></details>
+ <details><summary>SVM separates two classes. How does it handle the three Iris species?</summary><div><p>Beyond the slides: <code>SVC</code> uses one-versus-one. It trains a separate binary SVM for each pair of classes, which is three classifiers for three species, and the class with the most votes is the prediction.</p></div></details>
+ <details><summary>What if the data is not linearly separable?</summary><div><p>Use a kernel such as RBF or polynomial, which separates the data in a higher-dimensional feature space. If only a few points overlap because of noise, a soft margin that tolerates some violations is the simpler choice.</p></div></details>
+ <details><summary>Why multiply TF by IDF instead of just counting words?</summary><div><p>Counting alone gives the highest scores to words like "the", which appear everywhere and do not distinguish documents. IDF pushes the weight of such common words towards zero, so words that are specific to a document stand out.</p></div></details>
+ <details><summary>Why does a linear SVM suit TF-IDF features?</summary><div><p>Each vocabulary word is a dimension, so text has very many features. In such a high-dimensional space the classes are often linearly separable already, and a linear kernel is fast and less likely to overfit.</p></div></details>
+</div></section>
+
+<section class="band sign" id="sheet"><div class="in">
+ <h2>Revision sheet</h2>
+ <div class="two"><div><h3 style="margin-top:0">Formulas</h3><table style="color:#fff"><tbody>
+ <tr><td>Hyperplane</td><td>w⋅x + b = 0</td></tr><tr><td>Margin boundaries</td><td>w⋅x + b = −1 and +1</td></tr><tr><td>Margin width</td><td>2 / ‖w‖</td></tr>
+ <tr><td>Augmented vector</td><td>S̃ = (x₁, x₂, 1)</td></tr><tr><td>Equation j</td><td>Σ αᵢ S̃ᵢ⋅S̃ⱼ = class of Sⱼ</td></tr><tr><td>Weights</td><td>w̃ = Σ αᵢ S̃ᵢ = (w₁, w₂, b)</td></tr>
+ <tr><td>Prediction</td><td>sign of w⋅x + b</td></tr><tr><td>Accuracy</td><td>correct ÷ total</td></tr><tr><td>TF</td><td>count ÷ words in sentence</td></tr><tr><td>IDF</td><td>ln(sentences ÷ sentences with word)</td></tr></tbody></table></div>
+ <div><h3 style="margin-top:0">Swap everyday words for exam terms</h3><table style="color:#fff"><tbody>
+ <tr><td>the line in the middle</td><td><b>optimal separating hyperplane</b></td></tr><tr><td>the closest points</td><td><b>support vectors</b></td></tr><tr><td>the gap</td><td><b>margin</b></td></tr><tr><td>biggest gap</td><td><b>maximum margin</b></td></tr>
+ <tr><td>add a 1</td><td><b>augment with a bias input</b></td></tr><tr><td>shift</td><td><b>bias or offset b</b></td></tr><tr><td>can be split by a line</td><td><b>linearly separable</b></td></tr><tr><td>works on new data</td><td><b>generalises to unseen data</b></td></tr>
+ <tr><td>all the sentences</td><td><b>corpus</b></td></tr><tr><td>mostly zeros</td><td><b>sparse matrix</b></td></tr></tbody></table></div></div>
+</div></section>
+</main>
+
+<footer class="sf"><div class="sf-in"><a href="index.html">All lessons</a><a href="model-evaluation.html">Next: Model evaluation</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id),NS=n=>String(n).replace('-','−');
+const f=(x,d=3)=>{x=Math.round(x*10**d)/10**d;return NS(Object.is(x,-0)?0:x)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sub='₁₂₃',vec=a=>`<span class="vec">${a.map(x=>`<span>${f(x)}</span>`).join('')}</span>`;
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const par=x=>x<0?`(${f(x)})`:f(x);
+/* c = coefficients, v = names, joined with proper signs */
+const lin=(c,v)=>{let o='';c.forEach((k,i)=>{k=Math.round(k*1e6)/1e6;if(!k)return;const m=Math.abs(k),t=(v[i]&&m===1?'':f(m))+(v[i]||'');o+=o?` <span class="t">${k<0?'−':'+'} ${t}</span>`:`<span class="t">${k<0?'−':''}${t}</span>`});return o||'0'};
+const A=['α₁','α₂','α₃'],X=['x₁','x₂',''];
+function solve(S,y){const T=S.map(s=>[...s,1]),G=T.map(a=>T.map(b=>dot(a,b)));
+ const det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+ const D=det(G);if(Math.abs(D)<1e-9)return null;
+ const al=[0,1,2].map(k=>det(G.map((r,i)=>r.map((v,j)=>j===k?y[i]:v)))/D);
+ const w=[0,1,2].map(k=>Math.round(al.reduce((s,a,i)=>s+a*T[i][k],0)*1e9)/1e9);return{T,G,al,w}}
+function elim(G,y){const r=(i)=>{const m=G[i][0]/G[0][0];return[m,G[i].map((v,j)=>v-m*G[0][j]),y[i]-m*y[0]]};const[a,R,p]=r(1),[c,Q,q]=r(2);
+ return `Remove α₁. Equation 2 − ${f(a)} × equation 1 gives <span class="t">${lin(R,A)} = ${f(p)}</span>. Equation 3 − ${f(c)} × equation 1 gives <span class="t">${lin(Q,A)} = ${f(q)}</span>. Solve these two for α₂ and α₃, then put them into equation 1.`}
+function boundary(w){const[a,b,c]=w;if(!a&&!b)return'';if(!b)return`x₁ = ${f(-c/a)}, a vertical line`;if(!a)return`x₂ = ${f(-c/b)}, a horizontal line`;return`a sloping line that crosses the x₁-axis at ${f(-c/a)} and the x₂-axis at ${f(-c/b)}`}
+function working(p){const s=solve(p.S,p.y);if(!s)return null;const{T,G,al,w}=s,cl=v=>v<0?'n':'p',nm=v=>v<0?'negative':'positive',L=Math.hypot(w[0],w[1]);
+ return[
+ ['Choose the support vectors',`<p>${p.pick||'These are the points you entered.'}</p><p class="eq">${p.S.map((v,i)=>`<span class="t ${cl(p.y[i])}">S${sub[i]} = ${vec(v)}</span>`).join(' &nbsp; ')}</p>`],
+ ['Augment each one with a 1',`<p>The 1 is the bias input. The wavy line over S shows it has been augmented.</p><p class="eq">${T.map((v,i)=>`<span class="t ${cl(p.y[i])}">S̃${sub[i]} = ${vec(v)}</span>`).join(' &nbsp; ')}</p>`],
+ ['Write one equation per support vector',`<p>Take the dot product of every S̃ with S̃₁, then with S̃₂, then with S̃₃. The right side is the class: −1 or +1.</p>`+G.map((g,j)=>`<p class="eq">${T.map((t,i)=>`<span class="t">${A[i]}(${t.map((x,k)=>par(x)+'×'+par(T[j][k])).join(' + ')})</span>`).join(' + ')} <span class="t">= <span class="${cl(p.y[j])}">${p.y[j]<0?'−1':'+1'}</span></span><br><strong>${lin(g,A)} = ${p.y[j]<0?'−1':'+1'}</strong></p>`).join('')],
+ ['Solve for the alphas',`<p>${p.how||elim(G,p.y)}</p><p class="eq"><strong>${A.map((a,i)=>a+' = '+f(al[i])).join(', &nbsp;')}</strong></p>`],
+ ['Calculate w̃ = Σ αᵢS̃ᵢ',`<p class="eq">w̃ = ${T.map((t,i)=>`<span class="t">${par(al[i])}${vec(t)}</span>`).join(' + ')} = ${vec(w)}</p><p class="note">${['First','Second','Third'].map((n,k)=>`${n} entry: ${al.map((a,i)=>par(a)+'×'+par(T[i][k])).join(' + ')} = ${f(w[k])}`).join('<br>')}</p>`],
+ ['Split it, write the hyperplane, verify',`<p>The first two entries are w. The last entry is b.</p><p class="eq"><strong>w = (${f(w[0])}, ${f(w[1])}), b = ${f(w[2])}</strong></p>`+(L?`<p class="eq">Hyperplane: <strong>${lin(w,X)} = 0</strong> <span>This is ${boundary(w)}.</span></p><p>Check: ${p.S.map((v,i)=>`S${sub[i]} gives <b class="${cl(p.y[i])}">${f(dot(T[i],w))}</b>`).join(', ')}. Margin = 2 / ‖w‖ = 2 / ${f(L)} = <b>${f(2/L)}</b>.</p>`:'')]]}
+const asList=w=>w.map(([h,b])=>`<li><div><h4 aria-level="3">${h}</h4>${b}</div></li>`).join('');
+
+/* ---------- map drawing ---------- */
+function map(svg,o){const W=svg.clientWidth||500,[x0,x1,y0,y1]=o.r,u=W/(x1-x0),H=u*(y1-y0),px=x=>(x-x0)*u,py=y=>(y1-y)*u,id=svg.id;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ let s=`<defs><clipPath id="c${id}"><rect width="${W}" height="${H}" rx="8"/></clipPath></defs><g clip-path="url(#c${id})"><rect width="${W}" height="${H}" fill="var(--land)"/>`;
+ for(let x=Math.ceil(x0);x<=x1;x++)s+=`<line x1="${px(x)}" x2="${px(x)}" y1="0" y2="${H}" stroke="var(--grid)" stroke-width="${x?1:2.5}"/>`;
+ for(let y=Math.ceil(y0);y<=y1;y++)s+=`<line y1="${py(y)}" y2="${py(y)}" x1="0" x2="${W}" stroke="var(--grid)" stroke-width="${y?1:2.5}"/>`;
+ if(o.w){const[a,b,c]=o.w,L=Math.hypot(a,b),n=[a/L,b/L],h=1/L,m=[-c/L*n[0],-c/L*n[1]],d=[-n[1],n[0]],K=30;
+  /* centre the segment near the middle of the map */
+  const mid=[(x0+x1)/2,(y0+y1)/2],t=(mid[0]-m[0])*d[0]+(mid[1]-m[1])*d[1],q=[m[0]+t*d[0],m[1]+t*d[1]];
+  const P=(k,e)=>`${px(q[0]+n[0]*k+d[0]*e)},${py(q[1]+n[1]*k+d[1]*e)}`,ln=(k,x)=>`<polyline points="${P(k,-K)} ${P(k,K)}" fill="none" ${x}/>`;
+  s+=`<polygon points="${P(-h,-K)} ${P(-h,K)} ${P(h,K)} ${P(h,-K)}" fill="var(--road)"/>`+ln(-h,'stroke="var(--neg)" stroke-width="4"')+ln(h,'stroke="var(--pos)" stroke-width="4"')+ln(0,'stroke="#fff" stroke-width="4" stroke-dasharray="18 12"');
+  if(h*u>22){let ang=-Math.atan2(d[1],d[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<=-90)ang+=180;const[lx,ly]=P(0,0).split(',').map(Number);
+   s+=`<text transform="translate(${lx} ${ly}) rotate(${ang})" text-anchor="middle" y="-8" x="${H*.27}" font-size="14" font-weight="700" fill="#fff">hyperplane</text>`}}
+ /* axis numbers sit on the bottom and left edges, white where the road covers them */
+ const tc=(X,Y)=>{const x=X/u+x0,y=y1-Y/u;return o.w&&Math.abs(o.w[0]*x+o.w[1]*y+o.w[2])<1?'#fff':'var(--soft)'};
+ for(let x=Math.ceil(x0);x<=x1;x++){const X=px(x);if(X>26&&X<W-8)s+=`<text x="${X+11}" y="${H-7}" text-anchor="middle" font-size="13" fill="${tc(X+11,H-12)}">${NS(x)}</text>`}
+ for(let y=Math.ceil(y0);y<=y1;y++){const Y=py(y);if(Y>14&&Y<H-22)s+=`<text x="6" y="${Y+4}" font-size="13" fill="${tc(12,Y)}">${NS(y)}</text>`}
+ const R=Math.max(9,Math.min(16,u*.23)),on=p=>(o.sv||[]).some(v=>Math.hypot(v[0]-p[0],v[1]-p[1])<1e-6);
+ const b=(p,c,i)=>{const X=px(p[0]),Y=py(p[1]),k=c<0?'var(--neg)':'var(--pos)';let g='<g>';
+  if(on(p))g+=`<circle cx="${X}" cy="${Y}" r="${R+7}" fill="none" stroke="var(--sv)" stroke-width="5"/>`;
+  g+=c<0?`<circle cx="${X+3}" cy="${Y+4}" r="${R}" fill="#0004"/><circle cx="${X}" cy="${Y}" r="${R}" fill="${k}"/><path d="M${X} ${Y}L${X+R*.94} ${Y-R*.34}A${R} ${R} 0 0 1 ${X-R*.34} ${Y+R*.94}Z" fill="#0003"/><circle cx="${X}" cy="${Y}" r="2.4" fill="#fff"/>`
+   :`<rect x="${X-R+3}" y="${Y-R+4}" width="${2*R}" height="${2*R}" fill="#0004"/><rect x="${X-R}" y="${Y-R}" width="${2*R}" height="${2*R}" fill="${k}"/><rect x="${X-R}" y="${Y}" width="${2*R}" height="${R}" fill="#0003"/><line x1="${X-R}" x2="${X+R}" y1="${Y}" y2="${Y}" stroke="#fff" stroke-width="2"/>`;
+  return g+'</g>'};
+ o.neg.forEach((p,i)=>s+=b(p,-1,i));o.pos.forEach((p,i)=>s+=b(p,1,i));
+ s+='</g>';if(!o.drag){svg.innerHTML=s;return{u,x0,y1}}
+ /* touch targets stay in the page while the picture redraws, so a drag is not cut off */
+ const P=[...o.neg.map((p,i)=>[p,-1,i]),...o.pos.map((p,i)=>[p,1,i])];
+ if(!svg.lastElementChild)svg.innerHTML='<g></g><g>'+P.map(([,c,i])=>`<circle class="drag" tabindex="0" role="button" data-c="${c}" data-i="${i}" r="22" fill="transparent"/>`).join('')+'</g>';
+ svg.firstElementChild.innerHTML=s;P.forEach(([p,c],k)=>{const e=svg.lastElementChild.children[k];e.setAttribute('cx',px(p[0]));e.setAttribute('cy',py(p[1]));e.setAttribute('aria-label',`${c<0?'Negative':'Positive'} point ${NS(p[0])}, ${NS(p[1])}. Arrow keys move it.`)});
+ return{u,x0,y1}}
+
+/* ---------- hero ---------- */
+const E1={neg:[[1,1],[1,-1],[2,1],[2,-1]],pos:[[4,0],[5,1],[5,-1],[6,0]]},E2={neg:[[1,0],[0,1],[0,-1],[-1,0]],pos:[[3,1],[3,-1],[6,1],[6,-1]]};
+const cp=o=>JSON.parse(JSON.stringify(o));let D=cp(E1),ang=20,flip=0,geo;
+const at=(d,deg)=>{const a=deg*Math.PI/180,n=[Math.cos(a),Math.sin(a)],lo=Math.max(...d.neg.map(p=>dot(p,n))),hi=Math.min(...d.pos.map(p=>dot(p,n)));return{n,lo,hi,w:hi-lo}};
+function widest(d){let b=0,m=-1e9;for(let a=-180;a<180;a++){const w=at(d,a).w;if(w>m){m=w;b=a}}for(let s=.5;s>1e-7;s/=2)for(const a of[b-s,b+s]){const w=at(d,a).w;if(w>m+1e-13){m=w;b=a}}return{deg:b,w:m}}
+function hero(){const B=widest(D);if(B.w>1e-6)flip=Math.cos(B.deg*Math.PI/180)<-1e-9?180:0;const g=at(D,ang+flip),ok=g.w>.02,sv=[];let w=null;
+ if(ok){for(const p of D.neg)if(Math.abs(dot(p,g.n)-g.lo)<.004)sv.push(p);for(const p of D.pos)if(Math.abs(dot(p,g.n)-g.hi)<.004)sv.push(p);const k=2/g.w;w=[g.n[0]*k,g.n[1]*k,-(g.lo+g.hi)/2*k].map(x=>Math.abs(x)<5e-4?0:x)}
+ geo=map($('hero'),{r:[0,7,-2.6,2.6],...D,w,sv,drag:1});
+ $('wd').textContent=ok?g.w.toFixed(2):'0.00';$('gg').style.width=(ok&&B.w>0?Math.min(100,g.w/B.w*100):0)+'%';
+ const pt=p=>`(${f(p[0],2)}, ${f(p[1],2)})`;
+ $('rd').innerHTML=B.w<=.02?'<p><b>No straight road fits.</b> The classes are not linearly separable now. This is when an SVM needs a kernel.</p>':!ok?`<p><b>No road fits at this tilt.</b> The widest possible is ${B.w.toFixed(2)}.</p>`:
+  `<p><b>${B.w-g.w<.005?'This is the maximum margin.':`Margin width. The widest possible is ${B.w.toFixed(2)}.`}</b></p><p>Touching the kerb: ${sv.map(pt).join(', ')}</p><p>w = (${f(w[0],2)}, ${f(w[1],2)}), b = ${f(w[2],2)}</p>`}
+$('tilt').oninput=e=>{ang=+e.target.value;hero()};
+$('best').onclick=()=>{const b=widest(D);hero();ang=b.deg-flip;if(ang>180)ang-=360;if(ang<-180)ang+=360;$('tilt').value=Math.round(ang);hero()};
+$('reset').onclick=()=>{D=cp(E1);ang=20;$('tilt').value=20;hero()};
+const mv=(c,i,x,y)=>{const q=[Math.max(.25,Math.min(6.75,Math.round(x*4)/4)),Math.max(-2.25,Math.min(2.25,Math.round(y*4)/4))];(c<0?D.neg:D.pos)[i]=q;hero()};
+let held=null;const hs=$('hero');
+hs.addEventListener('pointerdown',e=>{const g=e.target.closest('.drag');if(!g)return;held=[+g.dataset.c,+g.dataset.i];e.preventDefault();try{hs.setPointerCapture(e.pointerId)}catch{}});
+hs.addEventListener('pointermove',e=>{if(!held)return;const r=hs.getBoundingClientRect();mv(...held,(e.clientX-r.left)/geo.u+geo.x0,geo.y1-(e.clientY-r.top)/geo.u)});
+for(const t of['pointerup','pointercancel'])hs.addEventListener(t,()=>held=null);
+hs.addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});
+hs.addEventListener('keydown',e=>{const g=e.target.closest('.drag'),k={ArrowLeft:[-.25,0],ArrowRight:[.25,0],ArrowUp:[0,.25],ArrowDown:[0,-.25]}[e.key];if(!g||!k)return;e.preventDefault();const c=+g.dataset.c,i=+g.dataset.i,p=(c<0?D.neg:D.pos)[i];mv(c,i,p[0]+k[0],p[1]+k[1]);hs.querySelector(`[data-c="${c}"][data-i="${i}"]`).focus()});
+
+/* ---------- worked examples ---------- */
+const P1={S:[[2,1],[2,-1],[4,0]],y:[-1,-1,1],pick:'Look for the points on each side that face the gap. The blue points at x₁ = 2 and the red point at x₁ = 4 are the closest.',
+ how:'Equation 1 − equation 2 gives 2α₁ − 2α₂ = 0, so <b>α₁ = α₂</b>. Put that into equations 1 and 3: <span class="t">10α₁ + 9α₃ = −1</span> and <span class="t">18α₁ + 17α₃ = 1</span>. Multiply the first by 17 and the second by 9, then subtract: <span class="t">8α₁ = −26</span>, so <b>α₁ = −3.25</b>. Then <span class="t">9α₃ = −1 + 32.5 = 31.5</span>, so <b>α₃ = 3.5</b>.'};
+const P2={S:[[1,0],[3,1],[3,-1]],y:[-1,1,1],pick:'The negative point (1, 0) faces the gap, and so do the positive points (3, 1) and (3, −1). This time there is one negative support vector and two positive ones, so only the first equation equals −1.',
+ how:'Equation 2 − equation 3 gives 2α₂ − 2α₃ = 0, so <b>α₂ = α₃</b>. Then <span class="t">2α₁ + 8α₂ = −1</span> and <span class="t">4α₁ + 20α₂ = 1</span>. Double the first and subtract it from the second: <span class="t">4α₂ = 3</span>, so <b>α₂ = 0.75</b>. Then <span class="t">2α₁ = −1 − 6 = −7</span>, so <b>α₁ = −3.5</b>.'};
+$('ex1').innerHTML=asList(working(P1));
+$('ex2').innerHTML=working(P2).map(([h,b],i)=>`<details><summary>Step ${i+1}. ${h}</summary><div>${b}</div></details>`).join('')+'<p>The margin runs from x₁ = 1 to x₁ = 3, and the boundary x₁ = 2 is exactly halfway. Quick check: −3.5 + 0.75 + 0.75 = −2 = b.</p>'.replace('<p>','<details><summary>Final picture and check</summary><div><p>').replace('</p>','</p><svg id="g2b" style="max-width:560px" role="img" aria-label="Example 2 solved. The hyperplane is x1 equals 2."></svg></div></details>');
+
+/* ---------- practice ---------- */
+const PR=[
+ {name:'Problem 1',neg:[[0,0],[-1,-1],[1,-1]],pos:[[-1,2],[1,2],[0,3]],r:[-2.6,2.6,-1.8,3.6],S:[[0,0],[-1,2],[1,2]],y:[-1,1,1],pick:'(0, 0) is the highest negative point. (−1, 2) and (1, 2) are the lowest positive points.',how:'Equation 2 − equation 3 gives <b>α₂ = α₃</b>. Then <span class="t">α₁ + 2α₂ = −1</span> and <span class="t">α₁ + 10α₂ = 1</span>. Subtract: <span class="t">8α₂ = 2</span>, so <b>α₂ = 0.25</b> and <b>α₁ = −1.5</b>.'},
+ {name:'Problem 2',neg:[[5,-1],[5,1],[6,0]],pos:[[1,0],[0,1],[0,-1]],r:[-.8,7,-2.4,2.4],S:[[1,0],[5,-1],[5,1]],y:[1,-1,-1],pick:'Here the positive class is on the left. (1, 0) faces the gap, and so do (5, −1) and (5, 1).',how:'Equation 2 − equation 3 gives <b>α₂ = α₃</b>. Then <span class="t">2α₁ + 12α₂ = 1</span> and <span class="t">6α₁ + 52α₂ = −1</span>. Multiply the first by 3 and subtract it from the second: <span class="t">16α₂ = −4</span>, so <b>α₂ = −0.25</b>. Then <span class="t">2α₁ = 1 + 3 = 4</span>, so <b>α₁ = 2</b>.'},
+ {name:'Problem 3, sloping line',neg:[[0,0],[-1,0],[0,-1]],pos:[[2,0],[0,2],[2,2]],r:[-1.8,3.4,-1.8,3],S:[[0,0],[2,0],[0,2]],y:[-1,1,1],pick:'(0, 0) is the negative point nearest the gap. (2, 0) and (0, 2) are the positive points nearest to it.',how:'Equation 2 − equation 1 gives <span class="t">4α₂ = 2</span>, so <b>α₂ = 0.5</b>. Equation 3 − equation 1 gives <span class="t">4α₃ = 2</span>, so <b>α₃ = 0.5</b>. Then <b>α₁ = −1 − 0.5 − 0.5 = −2</b>.'}];
+let cur=0,solved=false;const list=a=>a.map(p=>`(${f(p[0])}, ${f(p[1])})`).join(', ');
+const pmap=()=>{const p=PR[cur];map($('g3'),{r:p.r,neg:p.neg,pos:p.pos,...(solved?{w:solve(p.S,p.y).w,sv:p.S}:{})})};
+function prob(i){cur=i;solved=false;const p=PR[i];$('pick').innerHTML=PR.map((q,j)=>`<button data-j="${j}" aria-pressed="${j===i}" class="${j===i?'go':''}">${q.name}</button>`).join('');
+ $('pdata').innerHTML=`<p><span class="n">Negative class:</span> ${list(p.neg)}<br><span class="p">Positive class:</span> ${list(p.pos)}</p><p>Find w and b for the separating hyperplane.</p>`;
+ for(const k of[0,1,2])$('a'+k).value='';$('fb').textContent='';$('psol').open=false;$('pwork').innerHTML=asList(working(p));pmap()}
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b)prob(+b.dataset.j)};
+const num=s=>{s=s.trim().replace(/[−–]/g,'-').replace(',','.');const m=s.match(/^(-?\d*\.?\d+)\s*\/\s*(\d*\.?\d+)$/);return m?m[1]/m[2]:s===''?NaN:Number(s)};
+$('chk').onclick=()=>{const p=PR[cur],w=solve(p.S,p.y).w,a=[0,1,2].map(k=>num($('a'+k).value));let m;
+ if(a.some(isNaN))m='Fill in all three boxes with numbers.';
+ else if(a.every((v,k)=>Math.abs(v-w[k])<.011)){m='<b>Correct.</b> The boundary is drawn on the map.';solved=true}
+ else{const k=[0,1,2].map(i=>a[i]/w[i]).filter((r,i)=>w[i]);const same=[0,1,2].every(i=>w[i]||Math.abs(a[i])<.011)&&k.every(r=>Math.abs(r-k[0])<.02);
+  m=same&&k[0]>0?'<b>Right line, wrong scale.</b> The support vectors must give exactly −1 and +1.':same&&k[0]<0?'<b>Signs are reversed.</b> Check which class you set to +1.':Math.abs(a[0]-w[0])<.011&&Math.abs(a[1]-w[1])<.011?'<b>w is right, b is not.</b> b is the sum of the three alphas.':'<b>Not yet.</b> Check the support vectors first, then each dot product.'}
+ $('fb').innerHTML=m;pmap()};
+$('psol').ontoggle=e=>{if(e.target.open){solved=true;pmap()}};
+
+/* ---------- solver ---------- */
+const own=[[0,2,1],[-1,0,-1],[1,0,-1]];
+$('own').innerHTML=own.map((o,i)=>`<fieldset><legend>S${sub[i]}</legend><label>x₁<input type="text" id="o${i}0" value="${NS(o[0])}" autocomplete="off"></label><label>x₂<input type="text" id="o${i}1" value="${NS(o[1])}" autocomplete="off"></label><label>Class<select id="o${i}2"><option value="-1"${o[2]<0?' selected':''}>−1</option><option value="1"${o[2]>0?' selected':''}>+1</option></select></label></fieldset>`).join('');
+function mine(){const S=[0,1,2].map(i=>[num($(`o${i}0`).value),num($(`o${i}1`).value)]),y=[0,1,2].map(i=>+$(`o${i}2`).value);let r=null,m='Enter a number in every box.';
+ if(!S.flat().some(isNaN)){if(new Set(y).size<2)m='Choose at least one point from each class.';else{r=working({S,y});m='These three points lie on one straight line, so the equations have no single solution. Check the numbers.'}}
+ $('owork').innerHTML=r?asList(r):`<li><div><h4 aria-level="3">Not solvable yet</h4><p>${m}</p></div></li>`}
+$('own').oninput=mine;
+
+/* ---------- kernel picture ---------- */
+{const pt=[-3,-2,-1,0,1,2,3],x=v=>270+v*72,y=v=>262-v*22;let s='<rect width="520" height="330" rx="8" fill="var(--land)"/>';
+ s+=`<line x1="20" x2="500" y1="${y(0)}" y2="${y(0)}" stroke="var(--grid)" stroke-width="2.5"/><path d="M${Array.from({length:61},(_,i)=>-3+i/10).map(v=>x(v)+' '+y(v*v)).join('L')}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 5"/>`;
+ s+=`<rect x="20" y="${y(4)}" width="480" height="${y(1)-y(4)}" fill="var(--road)"/><line x1="20" x2="500" y1="${y(2.5)}" y2="${y(2.5)}" stroke="#fff" stroke-width="4" stroke-dasharray="18 12"/><text x="30" y="${y(2.5)-9}" font-size="16" font-weight="700" fill="#fff">x² = 2.5</text>`;
+ for(const v of pt){const c=Math.abs(v)<2;for(const[Y,o]of[[y(v*v),1],[306,1]])s+=c?`<circle cx="${x(v)}" cy="${Y}" r="10" fill="var(--neg)"/>`:`<rect x="${x(v)-10}" y="${Y-10}" width="20" height="20" fill="var(--pos)"/>`}
+ s+=`<text x="16" y="284" font-size="16" font-weight="700" fill="var(--ink)">On one axis, no single cut works</text><text x="150" y="26" font-size="16" font-weight="700" fill="var(--ink)">Plotted against x², one line does</text>`;$('kern').innerHTML=s}
+
+/* ---------- TF-IDF ---------- */
+$('docs').innerHTML=['good girl','bad work boy','boy girl good'].map((d,i)=>`<label>Sentence S${i+1}<input type="text" id="d${i}" value="${d}" autocomplete="off"></label>`).join('');
+function tf(){const d=[0,1,2].map(i=>$('d'+i).value.toLowerCase().match(/[\p{L}\p{N}']+/gu)||[]),N=d.filter(a=>a.length).length,V=[...new Set(d.flat())].slice(0,30);
+ $('tt').innerHTML=`<tr><th>Word</th>${d.map((_,i)=>`<th>TF in S${i+1}</th>`).join('')}<th>IDF</th>${d.map((_,i)=>`<th>S${i+1} score</th>`).join('')}</tr>`+V.map(w=>{const n=d.filter(a=>a.includes(w)).length,I=Math.log(N/n),c=d.map(a=>a.filter(z=>z===w).length);
+ return`<tr><td><b>${esc(w)}</b></td>${c.map((k,i)=>`<td>${k?`${k}/${d[i].length}`:0}</td>`).join('')}<td>ln(${N}/${n}) = ${I.toFixed(3)}</td>${c.map((k,i)=>{const v=k?k/d[i].length*I:0;return`<td class="${v?'hot':''}">${v?v.toFixed(3):0}</td>`}).join('')}</tr>`}).join('')}
+$('docs').oninput=tf;
+
+/* ---------- quiz: [question, options, correct index, why] ---------- */
+const Q=[
+['Which training points decide where the hyperplane lies?',['The points furthest from the hyperplane','The support vectors on the margin','The average point of each class','Every training point, equally'],1,'Only the support vectors fix the boundary. The other points could be removed without changing it.'],
+['You get w̃ = (1, 0, −3). What is the hyperplane?',['x₁ = −3','x₂ = 3','x₁ + x₂ = 3','x₁ = 3'],3,'w = (1, 0) and b = −3, so x₁ − 3 = 0.'],
+['Why is a 1 added to each support vector?',['So that b is found together with w','So that the vectors have unit length','So that every alpha becomes positive','So that the classes become separable'],0,'The 1 is the bias input. It makes the last entry of w̃ equal to b.'],
+['If w = (0.5, 0), how wide is the margin?',['0.5','1','4','2'],2,'Width = 2 / ‖w‖ = 2 / 0.5 = 4. A smaller w means a wider margin.'],
+['In example 1 you delete the point (6, 0). What happens?',['The margin becomes wider','The hyperplane does not change','The hyperplane moves right','The alphas must be recalculated'],1,'(6, 0) is not a support vector, so nothing changes.'],
+['With w = (1, 0) and b = −2, how is (1.5, 4) classified?',['Positive, because 4 is large','On the hyperplane exactly','Negative, because the value is −0.5','Positive, because the value is +2'],2,'1×1.5 + 0×4 − 2 = −0.5. The sign is negative. It is inside the margin, but it still gets a class.'],
+['One class forms a ring around the other. Which kernel is the best first choice?',['rbf','linear','No kernel can do it','accuracy_score'],0,'RBF can form a closed curved boundary. A straight line cannot separate a ring from its centre.'],
+['What does random_state=42 do?',['Trains the model 42 times','Uses 42 samples for testing','Sets the accuracy target','Gives the same split on every run'],3,'It fixes the shuffle, so the results are reproducible.'],
+['A word appears in every sentence. What is its IDF?',['1','0','It cannot be calculated','The number of sentences'],1,'ln(N/N) = ln(1) = 0, so its TF-IDF score is also 0.'],
+['For the three sentences on slide 4, what is the TF-IDF of "bad" in S2?',['0.135','1.099','0.366','0.333'],2,'TF = 1/3 and IDF = ln(3/1) = 1.099, so the score is 0.366.']];
+const card=(q,i)=>`<div class="q" data-q="${i}"><p>${q[0]}</p>${q[1].map((o,j)=>`<button data-o="${j}">${o}</button>`).join('')}<div class="why" aria-live="polite"></div></div>`;
+$('q1').innerHTML=Q.slice(0,5).map(card).join('');$('q2').innerHTML=Q.slice(5).map((q,i)=>card(q,i+5)).join('');
+let done=0,right=0;$('test').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const c=b.closest('.q'),q=Q[c.dataset.q],o=+b.dataset.o;done++;if(o===q[2])right++;
+ c.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.className='ok';else if(j===o)x.className='no'});c.querySelector('.why').innerHTML=`<b>${o===q[2]?'Correct.':'Not this one.'}</b> ${q[3]}`;$('score').textContent=`${right} right, ${done} of 10 answered`});
+$('cp').onclick=async e=>{let t='Copied';try{await navigator.clipboard.writeText($('src').textContent)}catch{t='Select the code to copy it'}e.target.textContent=t;setTimeout(()=>e.target.textContent='Copy code',1800)};
+
+const stat=()=>{map($('g1'),{r:[0,7,-2.4,2.4],...E1,w:[1,0,-3],sv:P1.S});map($('g2'),{r:[-1.8,7,-2.4,2.4],...E2});if($('g2b').clientWidth)map($('g2b'),{r:[-1.8,7,-2.4,2.4],...E2,w:[1,0,-2],sv:P2.S})};
+$('ex2').addEventListener('toggle',stat,true);
+prob(0);mine();tf();const draw=()=>{hero();stat();pmap()};draw();
+let lw=innerWidth;const ro=new ResizeObserver(()=>{if(hs.clientWidth&&Math.abs(hs.clientWidth-lw)>1){lw=hs.clientWidth;draw()}});ro.observe(hs);
+}
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>
